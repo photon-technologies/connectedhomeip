@@ -25,6 +25,7 @@
 #include "AndroidCommissioningWindowOpener.h"
 #include "AndroidCurrentFabricRemover.h"
 #include "AndroidDeviceControllerWrapper.h"
+#include "AndroidICDClient.h"
 #include "AndroidInteractionClient.h"
 #include "AndroidLogDownloadFromNode.h"
 #include <controller/java/ControllerConfig.h>
@@ -97,6 +98,30 @@ namespace {
 JavaVM * sJVM       = nullptr;
 pthread_t sIOThread = PTHREAD_NULL;
 chip::JniGlobalReference sChipDeviceControllerExceptionCls;
+
+void ReleaseFabricSessions(const DeviceControllerSystemState * systemState, FabricIndex fabricIndex)
+{
+    app::InteractionModelEngine::GetInstance()->ShutdownSubscriptions(fabricIndex);
+    if (systemState->CASESessionMgr() != nullptr)
+    {
+        systemState->CASESessionMgr()->ReleaseSessionsForFabric(fabricIndex);
+    }
+    if (systemState->SessionMgr() != nullptr)
+    {
+        systemState->SessionMgr()->ExpireAllSessionsForFabric(fabricIndex);
+    }
+}
+
+void ReleaseFabricForDeletion(const DeviceControllerSystemState * systemState, FabricIndex fabricIndex)
+{
+    ReleaseFabricSessions(systemState, fabricIndex);
+    CHIP_ERROR err = getICDClientStorage()->DeleteAllEntries(fabricIndex);
+    if (err != CHIP_NO_ERROR)
+    {
+        ChipLogError(Controller, "Deleting ICD client entries of fabric index 0x%x failed: %" CHIP_ERROR_FORMAT,
+                     static_cast<unsigned>(fabricIndex), err.Format());
+    }
+}
 } // namespace
 
 // NOTE: Remote device ID is in sync with the echo server device id
@@ -2114,12 +2139,9 @@ JNI_METHOD(void, deleteAllFabricsFromTable)(JNIEnv * env, jobject self, jlong ha
     VerifyOrReturn(systemState != nullptr && !systemState->IsShutDown() && systemState->Fabrics() != nullptr,
                    ChipLogError(Controller, "deleteAllFabricsFromTable(): no live system state"));
 
-    if (systemState->SessionMgr() != nullptr)
+    for (const auto & fabric : *systemState->Fabrics())
     {
-        for (const auto & fabric : *systemState->Fabrics())
-        {
-            systemState->SessionMgr()->ExpireAllSessionsForFabric(fabric.GetFabricIndex());
-        }
+        ReleaseFabricForDeletion(systemState, fabric.GetFabricIndex());
     }
 
     systemState->Fabrics()->DeleteAllFabrics();
@@ -2153,10 +2175,7 @@ JNI_METHOD(void, deleteFabricByFabricId)(JNIEnv * env, jobject self, jlong handl
                    ChipLogProgress(Controller, "deleteFabricByFabricId(0x%llx): no matching fabric (already removed?)",
                                    static_cast<unsigned long long>(fabricId)));
 
-    if (systemState->SessionMgr() != nullptr)
-    {
-        systemState->SessionMgr()->ExpireAllSessionsForFabric(targetIndex);
-    }
+    ReleaseFabricForDeletion(systemState, targetIndex);
     CHIP_ERROR err = fabricTable->Delete(targetIndex);
     VerifyOrReturn(err == CHIP_NO_ERROR,
                    ChipLogError(Controller, "deleteFabricByFabricId: Delete(0x%x) failed: %" CHIP_ERROR_FORMAT,
@@ -2182,22 +2201,7 @@ JNI_METHOD(void, shutdownFabricSessions)(JNIEnv * env, jobject self, jlong handl
     VerifyOrReturn(systemState != nullptr && !systemState->IsShutDown(),
                    ChipLogError(Controller, "shutdownFabricSessions(): no live system state"));
 
-    // 1. Close subscriptions with CHIP_NO_ERROR, which ends their auto-resubscribe. Expiring the
-    //    sessions first would make every subscription resubscribe instead.
-    app::InteractionModelEngine::GetInstance()->ShutdownSubscriptions(fabricIndex);
-
-    // 2. Cancel in-flight CASE establishment and its automatic retries. Pending
-    //    getConnectedDevicePointer callbacks fail with CHIP_ERROR_CANCELLED.
-    if (systemState->CASESessionMgr() != nullptr)
-    {
-        systemState->CASESessionMgr()->ReleaseSessionsForFabric(fabricIndex);
-    }
-
-    // 3. Expire the secure sessions, so nothing reuses one the device may no longer have.
-    if (systemState->SessionMgr() != nullptr)
-    {
-        systemState->SessionMgr()->ExpireAllSessionsForFabric(fabricIndex);
-    }
+    ReleaseFabricSessions(systemState, fabricIndex);
     ChipLogProgress(Controller, "shutdownFabricSessions: closed subscriptions and sessions for fabric index 0x%x",
                     static_cast<unsigned>(fabricIndex));
 }
