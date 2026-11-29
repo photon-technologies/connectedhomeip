@@ -501,11 +501,11 @@ CHIP_ERROR SessionManager::SendPreparedMessage(const SessionHandle & sessionHand
             // retransmits around -- upstream already treats it as transient on the
             // ReliableMessageMgr path. Over LwIP it arrives in the LwIP error range, not
             // as CHIP_ERROR_NO_MEMORY. Other send failures remain real errors.
-            if (err == CHIP_ERROR_NO_MEMORY
+            bool isTransientTxBufferExhaustion = false;
 #if CHIP_SYSTEM_CONFIG_USE_LWIP
-                || err == System::MapErrorLwIP(ERR_MEM)
+            isTransientTxBufferExhaustion = (err == System::MapErrorLwIP(ERR_MEM));
 #endif // CHIP_SYSTEM_CONFIG_USE_LWIP
-            )
+            if (isTransientTxBufferExhaustion)
             {
                 ChipLogProgress(Inet, "SendMessage() to %s failed: %" CHIP_ERROR_FORMAT, addressStr, err.Format());
             }
