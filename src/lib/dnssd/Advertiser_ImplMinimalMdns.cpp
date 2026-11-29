@@ -38,6 +38,7 @@
 #include <lib/support/BytesToHex.h>
 #include <lib/support/CHIPMem.h>
 #include <lib/support/IntrusiveList.h>
+#include <system/SystemError.h>
 #include <lib/support/StringBuilder.h>
 
 // Enable detailed mDNS logging for received queries
@@ -353,12 +354,17 @@ void AdvertiserMinMdns::OnQuery(const QueryData & data)
 
     const ResponseConfiguration defaultResponseConfiguration;
     CHIP_ERROR err = mResponseSender.Respond(mMessageId, data, mCurrentSource, defaultResponseConfiguration);
-    if (err != CHIP_NO_ERROR)
+    bool isTransientTxBufferExhaustion = false;
+#if CHIP_SYSTEM_CONFIG_USE_LWIP
+    isTransientTxBufferExhaustion = (err == System::MapErrorLwIP(ERR_MEM));
+#endif // CHIP_SYSTEM_CONFIG_USE_LWIP
+    if (isTransientTxBufferExhaustion)
     {
-        // Photon: mDNS is best-effort and has no MRP equivalent, so a dropped reply is a
-        // tolerated outcome. The cause is Wi-Fi TX-buffer exhaustion when a multi-fabric
-        // device answers one query with several back-to-back multicast sends.
         ChipLogProgress(Discovery, "Failed to reply to query: %" CHIP_ERROR_FORMAT, err.Format());
+    }
+    else if (err != CHIP_NO_ERROR)
+    {
+        ChipLogError(Discovery, "Failed to reply to query: %" CHIP_ERROR_FORMAT, err.Format());
     }
 }
 
