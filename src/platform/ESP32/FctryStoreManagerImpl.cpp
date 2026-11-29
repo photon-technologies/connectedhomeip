@@ -40,6 +40,27 @@ namespace chip {
 namespace DeviceLayer {
 namespace PersistedStorage {
 namespace {
+size_t FixedValueSize(nvs::ItemType type)
+{
+    switch (type)
+    {
+    case nvs::ItemType::U8:
+    case nvs::ItemType::I8:
+        return sizeof(uint8_t);
+    case nvs::ItemType::U16:
+    case nvs::ItemType::I16:
+        return sizeof(uint16_t);
+    case nvs::ItemType::U32:
+    case nvs::ItemType::I32:
+        return sizeof(uint32_t);
+    case nvs::ItemType::U64:
+    case nvs::ItemType::I64:
+        return sizeof(uint64_t);
+    default:
+        return 0;
+    }
+}
+
 // Implementation Note: esp-idf nvs implementation cannot handle key length > 15,
 // Below implementation tries to handle that case by hashing the key
 // If key length is > 15 then take the SHA1 of the key and convert the first 7.5 bytes to hex string.
@@ -98,6 +119,8 @@ CHIP_ERROR FctryStoreManager::GetTyped(uint8_t type, const char * key, void * va
     // Offset and partial reads are not supported in nvs, for now just return NOT_IMPLEMENTED. Support can be added in the
     // future if this is needed.
     VerifyOrReturnError(offset_bytes == 0, CHIP_ERROR_NOT_IMPLEMENTED);
+    VerifyOrReturnError(value == nullptr || value_size >= FixedValueSize(static_cast<nvs::ItemType>(type)),
+                        CHIP_ERROR_BUFFER_TOO_SMALL);
 
     chip::DeviceLayer::Internal::ScopedNvsHandle handle;
     ReturnErrorOnFailure(handle.Open(kNamespace, NVS_READONLY, CHIP_DEVICE_CONFIG_CHIP_FACTORY_NAMESPACE_PARTITION));
@@ -176,6 +199,9 @@ CHIP_ERROR FctryStoreManager::Put(const char * key, const void * value, size_t v
 CHIP_ERROR FctryStoreManager::PutTyped(uint8_t type, const char * key, const void * value, size_t value_size)
 {
     VerifyOrReturnError(value, CHIP_ERROR_INVALID_ARGUMENT);
+    const auto itemType = static_cast<nvs::ItemType>(type);
+    VerifyOrReturnError(value_size >= FixedValueSize(itemType), CHIP_ERROR_INVALID_ARGUMENT);
+    VerifyOrReturnError(itemType != nvs::ItemType::SZ || memchr(value, '\0', value_size) != nullptr, CHIP_ERROR_INVALID_ARGUMENT);
 
     chip::DeviceLayer::Internal::ScopedNvsHandle handle;
     ReturnErrorOnFailure(handle.Open(kNamespace, NVS_READWRITE, CHIP_DEVICE_CONFIG_CHIP_FACTORY_NAMESPACE_PARTITION));
