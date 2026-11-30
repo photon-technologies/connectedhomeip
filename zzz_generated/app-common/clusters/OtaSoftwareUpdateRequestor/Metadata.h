@@ -43,7 +43,7 @@ inline constexpr DataModel::AttributeEntry kMetadataEntry(UpdateStateProgress::I
 namespace Commands {
 namespace AnnounceOTAProvider {
 inline constexpr DataModel::AcceptedCommandEntry kMetadataEntry(AnnounceOTAProvider::Id, BitFlags<DataModel::CommandQualityFlags>(),
-                                                                Access::Privilege::kAdminister);
+                                                                Access::Privilege::kOperate);
 } // namespace AnnounceOTAProvider
 
 } // namespace Commands
