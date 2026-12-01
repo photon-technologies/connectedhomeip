@@ -5,6 +5,8 @@
 
 #include <app/AttributePathParams.h>
 #include <app/ConcreteEventPath.h>
+#include <app/EventLoggingTypes.h>
+#include <lib/core/DataModelTypes.h>
 
 /** @brief Reporting Attribute Change
  *
@@ -14,6 +16,6 @@
  * reports for subscriptions as needed.
  */
 void PhotonReportingAttributeChangeCallback(const chip::app::AttributePathParams & path);
-void PhotonReportingNewEventGenerated(chip::app::ConcreteEventPath & aPath, uint8_t fabricIndex, uint8_t priority, uint64_t timestamp
-, uint8_t * buf, uint32_t aBytesConsumed);
+void PhotonReportingNewEventGenerated(const chip::app::ConcreteEventPath & aPath, uint8_t fabricIndex, uint8_t priority,
+                                      chip::EventNumber eventNumber, const chip::app::Timestamp & timestamp);
 
