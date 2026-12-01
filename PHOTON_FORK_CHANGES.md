@@ -13,7 +13,7 @@ rebase/sync onto a newer upstream can be reproduced precisely.
   `libMatterJson`, `AndroidPlatform`) under `app/thirdparty/connectedhomeip/libs/`, plus the
   cluster XMLs it uses under `app/matter-spec/`, all pinned to one `fresh-v1.4.0-photon.N` tag in
   `app/matter-fork.lock`.
-- Last updated: 2026-10-24.
+- Last updated: 2026-11-29.
 
 ---
 
@@ -26,8 +26,10 @@ rebase/sync onto a newer upstream can be reproduced precisely.
    already contains them, **take upstream's versions and drop ours.** If not, re-apply ours.
 3. **Category C — ignore/revert** (file-mode flip + submodule dirtiness; not real changes).
 4. **Category D — separate workstreams** (iOS), out of scope here.
-5. **Rebuild 4 ABIs + re-vendor** into the app (see "Build & re-vendor recipe").
-6. **Re-run on-device verification** (commissioning end-to-end, fabric-GC, 16 KB) — per the
+5. **Category F — carry the recorded decisions** (1.4.0 declaration, removed ReadTlv, event-hook
+   signature, upstream code to take from upstream).
+6. **Rebuild 4 ABIs + re-vendor** into the app (see "Build & re-vendor recipe").
+7. **Re-run on-device verification** (commissioning end-to-end, fabric-GC, 16 KB) — per the
    matter-commissioning skill, an SDK bump requires re-validating callback/ICD paths.
 
 ---
@@ -47,15 +49,47 @@ Two files. Both are pure additions (no upstream lines modified), so they re-appl
 
 ### A1 — `src/controller/java/CHIPDeviceController-JNI.cpp`
 
-**(a) Three includes** (add alongside the existing controller/credentials/transport includes):
+**(a) Four includes** (add alongside the existing controller/credentials/transport includes):
 
 ```cpp
+#include "AndroidICDClient.h"                          // getICDClientStorage()
 #include <controller/CHIPDeviceControllerFactory.h>   // DeviceControllerFactory::GetInstance().GetSystemState()
 #include <credentials/FabricTable.h>                   // FabricTable::Delete / DeleteAllFabrics / iteration
 #include <transport/SessionManager.h>                  // SessionManager::ExpireAllSessionsForFabric
 ```
 
-**(b) Two JNI methods** — insert immediately after the `shutdownCommissioning` JNI_METHOD:
+**(b) Two helpers** at the end of the file's anonymous namespace (after
+`sChipDeviceControllerExceptionCls`). `ReleaseFabricSessions` is the teardown A3 describes;
+`ReleaseFabricForDeletion` adds the fabric's ICD client entries, which `FabricTable::Delete`
+leaves in storage:
+
+```cpp
+void ReleaseFabricSessions(const DeviceControllerSystemState * systemState, FabricIndex fabricIndex)
+{
+    app::InteractionModelEngine::GetInstance()->ShutdownSubscriptions(fabricIndex);
+    if (systemState->CASESessionMgr() != nullptr)
+    {
+        systemState->CASESessionMgr()->ReleaseSessionsForFabric(fabricIndex);
+    }
+    if (systemState->SessionMgr() != nullptr)
+    {
+        systemState->SessionMgr()->ExpireAllSessionsForFabric(fabricIndex);
+    }
+}
+
+void ReleaseFabricForDeletion(const DeviceControllerSystemState * systemState, FabricIndex fabricIndex)
+{
+    ReleaseFabricSessions(systemState, fabricIndex);
+    CHIP_ERROR err = getICDClientStorage()->DeleteAllEntries(fabricIndex);
+    if (err != CHIP_NO_ERROR)
+    {
+        ChipLogError(Controller, "Deleting ICD client entries of fabric index 0x%x failed: %" CHIP_ERROR_FORMAT,
+                     static_cast<unsigned>(fabricIndex), err.Format());
+    }
+}
+```
+
+**(c) Two JNI methods** — insert immediately after the `shutdownCommissioning` JNI_METHOD:
 
 ```cpp
 JNI_METHOD(void, deleteAllFabricsFromTable)(JNIEnv * env, jobject self, jlong handle)
@@ -70,12 +104,9 @@ JNI_METHOD(void, deleteAllFabricsFromTable)(JNIEnv * env, jobject self, jlong ha
     VerifyOrReturn(systemState != nullptr && !systemState->IsShutDown() && systemState->Fabrics() != nullptr,
                    ChipLogError(Controller, "deleteAllFabricsFromTable(): no live system state"));
 
-    if (systemState->SessionMgr() != nullptr)
+    for (const auto & fabric : *systemState->Fabrics())
     {
-        for (const auto & fabric : *systemState->Fabrics())
-        {
-            systemState->SessionMgr()->ExpireAllSessionsForFabric(fabric.GetFabricIndex());
-        }
+        ReleaseFabricForDeletion(systemState, fabric.GetFabricIndex());
     }
 
     systemState->Fabrics()->DeleteAllFabrics();
@@ -109,10 +140,7 @@ JNI_METHOD(void, deleteFabricByFabricId)(JNIEnv * env, jobject self, jlong handl
                    ChipLogProgress(Controller, "deleteFabricByFabricId(0x%llx): no matching fabric (already removed?)",
                                    static_cast<unsigned long long>(fabricId)));
 
-    if (systemState->SessionMgr() != nullptr)
-    {
-        systemState->SessionMgr()->ExpireAllSessionsForFabric(targetIndex);
-    }
+    ReleaseFabricForDeletion(systemState, targetIndex);
     CHIP_ERROR err = fabricTable->Delete(targetIndex);
     VerifyOrReturn(err == CHIP_NO_ERROR,
                    ChipLogError(Controller, "deleteFabricByFabricId: Delete(0x%x) failed: %" CHIP_ERROR_FORMAT,
@@ -126,8 +154,12 @@ JNI_METHOD(void, deleteFabricByFabricId)(JNIEnv * env, jobject self, jlong handl
 > this file (gives `FabricId`, `FabricIndex`, `kUndefinedFabricIndex`, `DeviceControllerFactory`,
 > `DeviceControllerSystemState`, `FabricTable` unqualified).
 
-> **Note:** the app uses `deleteFabricByFabricId` for delete-home and `deleteAllFabricsFromTable`
+> **Note:** the app uses `deleteFabricByFabricId` for delete-home (including the active home, whose
+> fabric belongs to the calling controller, so it must not be refused) and `deleteAllFabricsFromTable`
 > for logout. (An earlier index-based `deleteFabricFromTable(int)` was added, then removed as unused.)
+> Until 2026-11-29 both only expired sessions; they now also close subscriptions, release CASE
+> setups and delete ICD client entries, so the app's `clearICDClientStorageKeys` workaround
+> (`ChipClient.kt`) can go once the app vendors a release with this change.
 
 ### A2 — `src/controller/java/src/chip/devicecontroller/ChipDeviceController.java`
 
@@ -199,22 +231,7 @@ JNI_METHOD(void, shutdownFabricSessions)(JNIEnv * env, jobject self, jlong handl
     VerifyOrReturn(systemState != nullptr && !systemState->IsShutDown(),
                    ChipLogError(Controller, "shutdownFabricSessions(): no live system state"));
 
-    // 1. Close subscriptions with CHIP_NO_ERROR, which ends their auto-resubscribe. Expiring the
-    //    sessions first would make every subscription resubscribe instead.
-    app::InteractionModelEngine::GetInstance()->ShutdownSubscriptions(fabricIndex);
-
-    // 2. Cancel in-flight CASE establishment and its automatic retries. Pending
-    //    getConnectedDevicePointer callbacks fail with CHIP_ERROR_CANCELLED.
-    if (systemState->CASESessionMgr() != nullptr)
-    {
-        systemState->CASESessionMgr()->ReleaseSessionsForFabric(fabricIndex);
-    }
-
-    // 3. Expire the secure sessions, so nothing reuses one the device may no longer have.
-    if (systemState->SessionMgr() != nullptr)
-    {
-        systemState->SessionMgr()->ExpireAllSessionsForFabric(fabricIndex);
-    }
+    ReleaseFabricSessions(systemState, fabricIndex);
     ChipLogProgress(Controller, "shutdownFabricSessions: closed subscriptions and sessions for fabric index 0x%x",
                     static_cast<unsigned>(fabricIndex));
 }
@@ -307,6 +324,53 @@ siblings byte-for-byte.
 
 After changing a Photon cluster, regenerate and **commit the new untracked files too**
 (`git status --untracked-files=all`). `git commit -a` silently skips them.
+
+---
+
+## Category F — Other Photon decisions to carry on every rebase (recorded 2026-11-29)
+
+- **Matter 1.4.0 certification declaration.** Photon certifies as Matter 1.4.0, so the fork
+  reports DataModelRevision 18 and SpecificationVersion `0x01040000`
+  (`src/app/SpecificationDefinedRevisions.h`, `8afc397f60` and `69ecf004cb`) on code that is
+  upstream `v1.4.2.0` plus master through `860799f811`, and `8afc397f60` keeps the generated
+  cluster revisions at their 1.4.0 values. Keep these on every rebase and re-check them after a
+  merge, since a merge that does not conflict there can still overwrite them. In-tree tests that
+  expect revision 19 (for example BINFO-2.1) are expected to disagree. `kInteractionModelRevision`
+  stays 12: the Matter 1.4 Core specification (section 8.1.1) defines revision 12 as arriving with
+  Matter 1.3, so it is the 1.4 value even though the SDK's `v1.4.0.0` tag still sent 11.
+  GroupKeyManagement reports revision 2 (`kImplementedClusterRevision` in its attribute access
+  `Read()`), matching the 1.4 spec.
+- **AnnounceOTAProvider stays at Operate.** Upstream `2960abcbcf` (#40243) raises the OTA
+  Requestor's AnnounceOTAProvider command to Administer. Photon keeps Operate until a new product
+  needs certification against that requirement, so the fork does not take it; when merging an
+  upstream branch that carries it, revert it in a follow-up commit.
+- **ReadTlv removed.** `ReadTlv.cpp/.h`, `ReadTlv-JNI.cpp` and `ReadTlvJni.java` (`78474b628c`,
+  `0a8d8294c2`) were built into `CHIPController.jar` but never called by the app; removed on
+  2026-11-29. Do not re-apply.
+- **`build/chip/java/config.gni`** is back to upstream (`matter_enable_tlv_decoder_api = false` in
+  the host-JVM block); `0a8d8294c2` had turned it on for ReadTlv.
+- **Kotlin `-Werror`** in `build/chip/java/rules.gni` is back to upstream; `945479bc76` had
+  commented it out. Fix Kotlin warnings in code rather than disabling it again.
+- **`ClusterState` constructor is public** (`src/controller/java/src/chip/devicecontroller/model/ClusterState.java`,
+  in `69ecf004cb`; upstream is `protected`). The app's unit tests build `ClusterState` values
+  directly (`LocalMatterTransportEventReadTest`). Re-apply on rebase.
+- **Photon event hook signature.** `PhotonReportingNewEventGenerated` (`src/app/reporting/PhotonReporting.h`,
+  called from `EventManagement::LogEventPrivate`) takes the event path, fabric index, priority,
+  event number and `Timestamp`. Its only implementer is esp-photon-matter's `CHIPDeviceManager`;
+  the fork and that component must change together, because a mismatched definition compiles as a
+  second overload and the weak no-op in `PhotonReporting.cpp` wins silently.
+- **`config/esp32/components/chip/create_args_gn.py`** is upstream master's file as of
+  2026-11-29, byte-identical, which includes #43668, #72093, #72157 and #72181. `3c1db1718a`'s
+  message credits #43668 alone.
+- **Upstream code in Photon commits.** Take these from upstream on a rebase rather than
+  re-applying the Photon commit: the AP removal `90e11bdfdb` is upstream #39734 (`661f292287`)
+  apart from two blank lines and one log format; the ESP-Hosted changes are #41422 and
+  #41741/#42094; the IM session-release fix `e488616a80` is upstream's backport `e34fbb83e5`
+  (#71868), whose `TestSessionRelease.cpp` is now also in the fork.
+- **`FctryStoreManager`** (`src/platform/ESP32/FctryStoreManager*`) writes Photon data to NVS
+  namespace `PHOTON` on the 24K `fctry` partition, which esp-photon-agent also writes
+  (`photon_system/Kconfig`). It is Photon code in the SDK; moving it to esp-photon-matter, and
+  agreeing key names with esp-photon-agent, is still to do.
 
 ---
 
