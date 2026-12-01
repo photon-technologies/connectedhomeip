@@ -65,6 +65,7 @@ if (chip_build_tests) {
       "${chip_root}/src/inet/tests",
       "${chip_root}/src/lib/address_resolve/tests",
       "${chip_root}/src/app/server-cluster/tests",
+      "${chip_root}/src/app/server/tests",
       "${chip_root}/src/lib/asn1/tests",
       "${chip_root}/src/lib/core/tests",
       "${chip_root}/src/lib/format/tests",
@@ -183,6 +184,9 @@ if (chip_build_tests) {
         current_os != "android") {
       tests += [ "${chip_root}/examples/energy-management-app/energy-management-common/tests" ]
     }
+
+    tests +=
+        [ "${chip_root}/examples/ota-provider-app/ota-provider-common/tests" ]
   }
 
   chip_test_group("fake_platform_tests") {

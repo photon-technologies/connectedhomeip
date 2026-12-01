@@ -620,10 +620,10 @@ CHIP_ERROR CASESession::DeriveSecureSession(CryptoContext & session)
     switch (mState)
     {
     case State::kFinished: {
-        std::array<uint8_t, sizeof(mIPK) + kSHA256_Hash_Length> msg_salt;
+        SensitiveDataFixedBuffer<sizeof(mIPK) + kSHA256_Hash_Length> msg_salt;
 
         {
-            Encoding::LittleEndian::BufferWriter bbuf(msg_salt);
+            Encoding::LittleEndian::BufferWriter bbuf(msg_salt.Bytes(), msg_salt.Capacity());
             bbuf.Put(mIPK, sizeof(mIPK));
             bbuf.Put(mMessageDigest, sizeof(mMessageDigest));
 
@@ -631,16 +631,16 @@ CHIP_ERROR CASESession::DeriveSecureSession(CryptoContext & session)
         }
 
         ReturnErrorOnFailure(session.InitFromSecret(*mSessionManager->GetSessionKeystore(), mSharedSecret.Span(),
-                                                    ByteSpan(msg_salt), CryptoContext::SessionInfoType::kSessionEstablishment,
-                                                    mRole));
+                                                    ByteSpan(msg_salt.ConstBytes(), msg_salt.Capacity()),
+                                                    CryptoContext::SessionInfoType::kSessionEstablishment, mRole));
 
         return CHIP_NO_ERROR;
     }
     case State::kFinishedViaResume: {
-        std::array<uint8_t, sizeof(mInitiatorRandom) + decltype(mResumeResumptionId)().size()> msg_salt;
+        SensitiveDataFixedBuffer<sizeof(mInitiatorRandom) + decltype(mResumeResumptionId)().size()> msg_salt;
 
         {
-            Encoding::LittleEndian::BufferWriter bbuf(msg_salt);
+            Encoding::LittleEndian::BufferWriter bbuf(msg_salt.Bytes(), msg_salt.Capacity());
             bbuf.Put(mInitiatorRandom, sizeof(mInitiatorRandom));
             bbuf.Put(mResumeResumptionId.data(), mResumeResumptionId.size());
 
@@ -648,7 +648,8 @@ CHIP_ERROR CASESession::DeriveSecureSession(CryptoContext & session)
         }
 
         ReturnErrorOnFailure(session.InitFromSecret(*mSessionManager->GetSessionKeystore(), mSharedSecret.Span(),
-                                                    ByteSpan(msg_salt), CryptoContext::SessionInfoType::kSessionResumption, mRole));
+                                                    ByteSpan(msg_salt.ConstBytes(), msg_salt.Capacity()),
+                                                    CryptoContext::SessionInfoType::kSessionResumption, mRole));
 
         return CHIP_NO_ERROR;
     }
@@ -1237,9 +1238,9 @@ CHIP_ERROR CASESession::PrepareSigma2(EncodeSigma2Inputs & outSigma2Data)
     // Generate a Shared Secret
     ReturnErrorOnFailure(mEphemeralKey->ECDH_derive_secret(mRemotePubKey, mSharedSecret));
 
-    uint8_t msgSalt[kIPKSize + kSigmaParamRandomNumberSize + kP256_PublicKey_Length + kSHA256_Hash_Length];
+    SensitiveDataFixedBuffer<kIPKSize + kSigmaParamRandomNumberSize + kP256_PublicKey_Length + kSHA256_Hash_Length> msgSalt;
 
-    MutableByteSpan saltSpan(msgSalt);
+    MutableByteSpan saltSpan(msgSalt.Bytes(), msgSalt.Capacity());
     ReturnErrorOnFailure(
         ConstructSaltSigma2(ByteSpan(outSigma2Data.responderRandom), mEphemeralKey->Pubkey(), ByteSpan(mIPK), saltSpan));
 
@@ -1538,8 +1539,8 @@ CHIP_ERROR CASESession::HandleSigma2(System::PacketBufferHandle && msg)
     // Generate the S2K key
     AutoReleaseSessionKey sr2k(*mSessionManager->GetSessionKeystore());
     {
-        uint8_t msg_salt[kIPKSize + kSigmaParamRandomNumberSize + kP256_PublicKey_Length + kSHA256_Hash_Length];
-        MutableByteSpan saltSpan(msg_salt);
+        SensitiveDataFixedBuffer<kIPKSize + kSigmaParamRandomNumberSize + kP256_PublicKey_Length + kSHA256_Hash_Length> msg_salt;
+        MutableByteSpan saltSpan(msg_salt.Bytes(), msg_salt.Capacity());
         ReturnErrorOnFailure(ConstructSaltSigma2(parsedSigma2.responderRandom, mRemotePubKey, ByteSpan(mIPK), saltSpan));
         ReturnErrorOnFailure(DeriveSigmaKey(saltSpan, ByteSpan(kKDFSR2Info), sr2k));
     }
@@ -1865,7 +1866,7 @@ CHIP_ERROR CASESession::SendSigma3c(SendSigma3Data & data, CHIP_ERROR status)
     System::PacketBufferHandle msg_R3;
     size_t data_len;
 
-    uint8_t msg_salt[kIPKSize + kSHA256_Hash_Length];
+    SensitiveDataFixedBuffer<kIPKSize + kSHA256_Hash_Length> msg_salt;
 
     AutoReleaseSessionKey sr3k(*mSessionManager->GetSessionKeystore());
 
@@ -1875,7 +1876,7 @@ CHIP_ERROR CASESession::SendSigma3c(SendSigma3Data & data, CHIP_ERROR status)
 
     // Generate S3K key
     {
-        MutableByteSpan saltSpan(msg_salt);
+        MutableByteSpan saltSpan(msg_salt.Bytes(), msg_salt.Capacity());
         SuccessOrExit(err = ConstructSaltSigma3(ByteSpan(mIPK), saltSpan));
         SuccessOrExit(err = DeriveSigmaKey(saltSpan, ByteSpan(kKDFSR3Info), sr3k));
     }
@@ -1954,7 +1955,7 @@ CHIP_ERROR CASESession::HandleSigma3a(System::PacketBufferHandle && msg)
 
     AutoReleaseSessionKey sr3k(*mSessionManager->GetSessionKeystore());
 
-    uint8_t msg_salt[kIPKSize + kSHA256_Hash_Length];
+    SensitiveDataFixedBuffer<kIPKSize + kSHA256_Hash_Length> msg_salt;
 
     ChipLogProgress(SecureChannel, "Received Sigma3 msg");
     MATTER_TRACE_COUNTER("Sigma3");
@@ -1986,7 +1987,7 @@ CHIP_ERROR CASESession::HandleSigma3a(System::PacketBufferHandle && msg)
             SuccessOrExit(err = ParseSigma3(tlvReader, msgR3Encrypted, msgR3EncryptedPayload, msgR3MIC));
 
             // Generate the S3K key
-            MutableByteSpan saltSpan(msg_salt);
+            MutableByteSpan saltSpan(msg_salt.Bytes(), msg_salt.Capacity());
             SuccessOrExit(err = ConstructSaltSigma3(ByteSpan(mIPK), saltSpan));
             SuccessOrExit(err = DeriveSigmaKey(saltSpan, ByteSpan(kKDFSR3Info), sr3k));
 
