@@ -855,7 +855,7 @@ void SessionManager::UnauthenticatedMessageDispatch(const PacketHeader & partial
         {
             if (sessionConn != ctxt->conn)
             {
-                ChipLogProgress(Inet, "Data received over wrong connection %p. Dropping it!", ctxt->conn);
+                ChipLogError(Inet, "Data received over wrong connection %p. Dropping it!", ctxt->conn);
                 return;
             }
         }
@@ -936,7 +936,7 @@ void SessionManager::SecureUnicastMessageDispatch(const PacketHeader & partialPa
         {
             if (sessionConn != ctxt->conn)
             {
-                ChipLogProgress(Inet, "Data received over wrong connection %p. Dropping it!", ctxt->conn);
+                ChipLogError(Inet, "Data received over wrong connection %p. Dropping it!", ctxt->conn);
                 return;
             }
         }

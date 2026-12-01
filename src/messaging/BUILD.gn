@@ -86,6 +86,8 @@ static_library("messaging") {
     "${chip_root}/src/transport/raw",
   ]
 
+  deps = [ "${chip_root}/src/protocols/interaction_model" ]
+
   if (chip_enable_icd_server) {
     public_deps += [
       "${chip_root}/src/app/icd/server:configuration-data",

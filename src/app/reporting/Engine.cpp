@@ -216,6 +216,22 @@ DataModel::ActionReturnStatus RetrieveClusterData(DataModel::Provider * dataMode
     return status;
 }
 
+bool IsRequestedPathRejection(const DataModel::ActionReturnStatus & status)
+{
+    switch (status.GetStatusCode().GetStatus())
+    {
+    case Status::UnsupportedEndpoint:
+    case Status::UnsupportedCluster:
+    case Status::UnsupportedAttribute:
+    case Status::UnsupportedAccess:
+    case Status::UnsupportedRead:
+    case Status::AccessRestricted:
+        return true;
+    default:
+        return false;
+    }
+}
+
 bool IsClusterDataVersionEqualTo(DataModel::Provider * dataModel, const ConcreteClusterPath & path, DataVersion dataVersion)
 {
     DataModel::ServerClusterFinder serverClusterFinder(dataModel);
@@ -484,11 +500,22 @@ CHIP_ERROR Engine::BuildSingleReportDataAttributeReportIBs(ReportDataMessage::Bu
 
                     if (!status.IsOutOfSpaceEncodingResponse())
                     {
-                        ChipLogProgress(DataManagement,
-                                     "Fail to retrieve data, roll back and encode status on clusterId: " ChipLogFormatMEI
-                                     ", attributeId: " ChipLogFormatMEI "err = %" CHIP_ERROR_FORMAT,
-                                     ChipLogValueMEI(pathForRetrieval.mClusterId), ChipLogValueMEI(pathForRetrieval.mAttributeId),
-                                     err.Format());
+                        if (IsRequestedPathRejection(status))
+                        {
+                            ChipLogProgress(DataManagement,
+                                            "Fail to retrieve data, roll back and encode status on clusterId: " ChipLogFormatMEI
+                                            ", attributeId: " ChipLogFormatMEI "err = %" CHIP_ERROR_FORMAT,
+                                            ChipLogValueMEI(pathForRetrieval.mClusterId),
+                                            ChipLogValueMEI(pathForRetrieval.mAttributeId), err.Format());
+                        }
+                        else
+                        {
+                            ChipLogError(DataManagement,
+                                         "Fail to retrieve data, roll back and encode status on clusterId: " ChipLogFormatMEI
+                                         ", attributeId: " ChipLogFormatMEI "err = %" CHIP_ERROR_FORMAT,
+                                         ChipLogValueMEI(pathForRetrieval.mClusterId),
+                                         ChipLogValueMEI(pathForRetrieval.mAttributeId), err.Format());
+                        }
                         // Try to encode our error as a status response.
                         err = attributeReportIBs.EncodeAttributeStatus(pathForRetrieval, StatusIB(status.GetStatusCode()));
                         if (err != CHIP_NO_ERROR)
@@ -849,9 +876,8 @@ CHIP_ERROR Engine::BuildAndSendSingleReportData(ReadHandler * apReadHandler)
 
     ChipLogDetail(DataManagement, "<RE> Sending report (payload has %" PRIu32 " bytes)...", reportDataWriter.GetLengthWritten());
     err = SendReport(apReadHandler, std::move(bufHandle), hasMoreChunks);
-    if (err == CHIP_ERROR_MISSING_SECURE_SESSION || err == CHIP_ERROR_INCORRECT_STATE)
+    if (err == CHIP_ERROR_MISSING_SECURE_SESSION)
     {
-        // Photon: the subscriber's session ended (an INCORRECT_STATE from anywhere else logs its own cause).
         ChipLogProgress(DataManagement, "<RE> Error sending out report data with %" CHIP_ERROR_FORMAT "!", err.Format());
         ExitNow();
     }

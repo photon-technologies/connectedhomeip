@@ -462,33 +462,34 @@ void ESPWiFiDriver::OnScanWiFiNetworkDone()
 
 void ESPWiFiDriver::OnNetworkStatusChange()
 {
-    Network configuredNetwork;
     bool staEnabled = false, staConnected = false;
     VerifyOrReturn(ESP32Utils::IsStationEnabled(staEnabled) == CHIP_NO_ERROR);
     VerifyOrReturn(staEnabled && mpStatusChangeCallback != nullptr);
-    CHIP_ERROR err = GetConfiguredNetwork(configuredNetwork);
-    if (err != CHIP_NO_ERROR)
-    {
-        // Photon: routine network loss, already recorded by the MQTT last-will and the
-        // device presence events.
-        ChipLogProgress(DeviceLayer, "Failed to get configured network when updating network status: %s", err.AsString());
-        return;
-    }
     VerifyOrReturn(ESP32Utils::IsStationConnected(staConnected) == CHIP_NO_ERROR);
     if (staConnected)
     {
+        Network connectedNetwork;
+        CHIP_ERROR err = GetConfiguredNetwork(connectedNetwork);
+        if (err != CHIP_NO_ERROR)
+        {
+            ChipLogError(DeviceLayer, "Failed to get configured network when updating network status: %s", err.AsString());
+            return;
+        }
         mpStatusChangeCallback->OnNetworkingStatusChange(
-            Status::kSuccess, MakeOptional(ByteSpan(configuredNetwork.networkID, configuredNetwork.networkIDLen)), NullOptional);
+            Status::kSuccess, MakeOptional(ByteSpan(connectedNetwork.networkID, connectedNetwork.networkIDLen)), NullOptional);
         return;
     }
 
+    Optional<ByteSpan> provisionedNetworkId;
+    if (mStagingNetwork.ssidLen > 0)
+    {
+        provisionedNetworkId.SetValue(ByteSpan(reinterpret_cast<const uint8_t *>(mStagingNetwork.ssid), mStagingNetwork.ssidLen));
+    }
     // The disconnect reason for networking status changes is allowed to have
     // manufacturer-specific values, which is why it's an int32_t, even though
     // we just store a uint16_t value in it.
     int32_t lastDisconnectReason = GetLastDisconnectReason();
-    mpStatusChangeCallback->OnNetworkingStatusChange(
-        Status::kUnknownError, MakeOptional(ByteSpan(configuredNetwork.networkID, configuredNetwork.networkIDLen)),
-        MakeOptional(lastDisconnectReason));
+    mpStatusChangeCallback->OnNetworkingStatusChange(Status::kUnknownError, provisionedNetworkId, MakeOptional(lastDisconnectReason));
 }
 
 void ESPWiFiDriver::ScanNetworks(ByteSpan ssid, WiFiDriver::ScanCallback * callback)

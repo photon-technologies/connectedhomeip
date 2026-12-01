@@ -41,6 +41,7 @@
 #include <messaging/ExchangeMgr.h>
 #include <platform/LockTracker.h>
 #include <protocols/Protocols.h>
+#include <protocols/interaction_model/Constants.h>
 #include <protocols/secure_channel/Constants.h>
 
 using namespace chip::Encoding;
@@ -53,12 +54,22 @@ namespace Messaging {
 static void DefaultOnMessageReceived(ExchangeContext * ec, Protocols::Id protocolId, uint8_t msgType, uint32_t messageCounter,
                                      PacketBufferHandle && payload)
 {
-    // Photon: a StatusResponse arriving on an exchange that has already gone away;
-    // the downstream consequence of a peer losing session state.
-    ChipLogProgress(ExchangeManager,
-                 "Dropping unexpected message of type " ChipLogFormatMessageType " with protocolId " ChipLogFormatProtocolId
-                 " and MessageCounter:" ChipLogFormatMessageCounter " on exchange " ChipLogFormatExchange,
-                 msgType, ChipLogValueProtocolId(protocolId), messageCounter, ChipLogValueExchange(ec));
+    bool isStatusResponseOnGoneExchange = protocolId == Protocols::InteractionModel::Id &&
+        msgType == to_underlying(Protocols::InteractionModel::MsgType::StatusResponse);
+    if (isStatusResponseOnGoneExchange)
+    {
+        ChipLogProgress(ExchangeManager,
+                        "Dropping unexpected message of type " ChipLogFormatMessageType " with protocolId " ChipLogFormatProtocolId
+                        " and MessageCounter:" ChipLogFormatMessageCounter " on exchange " ChipLogFormatExchange,
+                        msgType, ChipLogValueProtocolId(protocolId), messageCounter, ChipLogValueExchange(ec));
+    }
+    else
+    {
+        ChipLogError(ExchangeManager,
+                     "Dropping unexpected message of type " ChipLogFormatMessageType " with protocolId " ChipLogFormatProtocolId
+                     " and MessageCounter:" ChipLogFormatMessageCounter " on exchange " ChipLogFormatExchange,
+                     msgType, ChipLogValueProtocolId(protocolId), messageCounter, ChipLogValueExchange(ec));
+    }
 }
 
 bool ExchangeContext::IsInitiator() const
