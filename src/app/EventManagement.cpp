@@ -491,7 +491,7 @@ exit:
 
         // If we have a remote event reporter, report the event to it.
         // Note: This is a no-op if the remote event reporter is not set.
-        PhotonReportingNewEventGenerated(opts.mPath, opts.mFabricIndex, to_underlying(opts.mPriority), opts.mTimestamp.mValue, mpEventBuffer->GetQueue(), mBytesWritten);
+        PhotonReporting::NotifyEventLogged(opts.mPath, opts.mFabricIndex, opts.mPriority, aEventNumber, opts.mTimestamp);
 
         err = mpEventReporter->NewEventGenerated(opts.mPath, mBytesWritten);
     }

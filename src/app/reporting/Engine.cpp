@@ -1111,7 +1111,7 @@ CHIP_ERROR Engine::SetDirty(const AttributePathParams & aAttributePath)
 {
 
     //TODO: Add Custom Delegate Callback here
-    PhotonReportingAttributeChangeCallback(aAttributePath);
+    PhotonReporting::NotifyAttributeChanged(aAttributePath);
 
     BumpDirtySetGeneration();
 
