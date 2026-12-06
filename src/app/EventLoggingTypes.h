@@ -26,6 +26,8 @@
 #include <lib/support/LinkedList.h>
 #include <system/SystemPacketBuffer.h>
 
+#include <optional>
+
 inline constexpr size_t kNumPriorityLevel = 3;
 namespace chip {
 namespace app {
@@ -149,6 +151,7 @@ struct EventLoadOutContext
     EventNumber mStartingEventNumber = 0;
     Timestamp mPreviousTime;
     Timestamp mCurrentTime;
+    std::optional<System::Clock::Milliseconds64> mStartupEpochTime;
     EventNumber mCurrentEventNumber                                      = 0;
     size_t mEventCount                                                   = 0;
     const SingleLinkedListNode<EventPathParams> * mpInterestedEventPaths = nullptr;
