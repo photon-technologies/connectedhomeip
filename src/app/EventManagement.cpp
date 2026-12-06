@@ -369,6 +369,23 @@ CircularEventBuffer * EventManagement::GetPriorityBuffer(PriorityLevel aPriority
     return buf;
 }
 
+namespace {
+CHIP_ERROR PutEventTimestamp(TLVWriter & aWriter, const EventLoadOutContext & aContext)
+{
+    const Timestamp & current  = aContext.mCurrentTime;
+    const Timestamp & previous = aContext.mPreviousTime;
+    if (!aContext.mFirst && (current.mType == previous.mType) && (current.mValue >= previous.mValue))
+    {
+        const EventDataIB::Tag deltaTag =
+            current.IsSystem() ? EventDataIB::Tag::kDeltaSystemTimestamp : EventDataIB::Tag::kDeltaEpochTimestamp;
+        return aWriter.Put(TLV::ContextTag(deltaTag), current.mValue - previous.mValue);
+    }
+    const EventDataIB::Tag absoluteTag =
+        current.IsSystem() ? EventDataIB::Tag::kSystemTimestamp : EventDataIB::Tag::kEpochTimestamp;
+    return aWriter.Put(TLV::ContextTag(absoluteTag), current.mValue);
+}
+} // namespace
+
 CHIP_ERROR EventManagement::CopyAndAdjustDeltaTime(const TLVReader & aReader, size_t aDepth, void * apContext)
 {
     CopyAndAdjustDeltaTimeContext * ctx = static_cast<CopyAndAdjustDeltaTimeContext *>(apContext);
@@ -379,17 +396,10 @@ CHIP_ERROR EventManagement::CopyAndAdjustDeltaTime(const TLVReader & aReader, si
         // Does not go on the wire.
         return CHIP_NO_ERROR;
     }
-    if ((aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kSystemTimestamp)) && !(ctx->mpContext->mFirst) &&
-        (ctx->mpContext->mCurrentTime.mType == ctx->mpContext->mPreviousTime.mType))
+    if ((aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kSystemTimestamp)) ||
+        (aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kEpochTimestamp)))
     {
-        return ctx->mpWriter->Put(TLV::ContextTag(EventDataIB::Tag::kDeltaSystemTimestamp),
-                                  ctx->mpContext->mCurrentTime.mValue - ctx->mpContext->mPreviousTime.mValue);
-    }
-    if ((aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kEpochTimestamp)) && !(ctx->mpContext->mFirst) &&
-        (ctx->mpContext->mCurrentTime.mType == ctx->mpContext->mPreviousTime.mType))
-    {
-        return ctx->mpWriter->Put(TLV::ContextTag(EventDataIB::Tag::kDeltaEpochTimestamp),
-                                  ctx->mpContext->mCurrentTime.mValue - ctx->mpContext->mPreviousTime.mValue);
+        return PutEventTimestamp(*ctx->mpWriter, *ctx->mpContext);
     }
 
     return ctx->mpWriter->CopyElement(reader);
@@ -606,6 +616,11 @@ CHIP_ERROR EventManagement::EventIterator(const TLVReader & aReader, size_t aDep
 
     apEventLoadOutContext->mCurrentTime        = event->mCurrentTime;
     apEventLoadOutContext->mCurrentEventNumber = event->mEventNumber;
+    if (apEventLoadOutContext->mCurrentTime.IsSystem() && apEventLoadOutContext->mStartupEpochTime.has_value())
+    {
+        apEventLoadOutContext->mCurrentTime =
+            Timestamp::Epoch(*apEventLoadOutContext->mStartupEpochTime + System::Clock::Milliseconds64(event->mCurrentTime.mValue));
+    }
 
     err = CheckEventContext(apEventLoadOutContext, *event);
     if (err == CHIP_NO_ERROR)
@@ -642,8 +657,8 @@ CHIP_ERROR EventManagement::CopyEventsSince(const TLVReader & aReader, size_t aD
             return err;
         }
 
-        loadOutContext->mPreviousTime.mValue = loadOutContext->mCurrentTime.mValue;
-        loadOutContext->mFirst               = false;
+        loadOutContext->mPreviousTime = loadOutContext->mCurrentTime;
+        loadOutContext->mFirst        = false;
         loadOutContext->mEventCount++;
     }
     return err;
@@ -662,7 +677,14 @@ CHIP_ERROR EventManagement::FetchEventsSince(TLVWriter & aWriter, const SingleLi
 
     context.mSubjectDescriptor     = aSubjectDescriptor;
     context.mpInterestedEventPaths = apEventPathList;
-    err                            = GetEventReader(reader, PriorityLevel::Critical, &bufWrapper);
+#if CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS
+    System::Clock::Milliseconds64 utcTime;
+    if (System::SystemClock().GetClock_RealTimeMS(utcTime) == CHIP_NO_ERROR)
+    {
+        context.mStartupEpochTime = utcTime - (System::SystemClock().GetMonotonicMilliseconds64() - mMonotonicStartupTime);
+    }
+#endif // CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS
+    err = GetEventReader(reader, PriorityLevel::Critical, &bufWrapper);
     SuccessOrExit(err);
 
     err = TLV::Utilities::Iterate(reader, CopyEventsSince, &context, recurse);
