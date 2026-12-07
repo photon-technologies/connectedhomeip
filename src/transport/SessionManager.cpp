@@ -500,10 +500,12 @@ CHIP_ERROR SessionManager::SendPreparedMessage(const SessionHandle & sessionHand
             // Photon: ERR_MEM here is transient Wi-Fi TX-buffer exhaustion, which MRP
             // retransmits around -- upstream already treats it as transient on the
             // ReliableMessageMgr path. Over LwIP it arrives in the LwIP error range, not
-            // as CHIP_ERROR_NO_MEMORY. Other send failures remain real errors.
+            // as CHIP_ERROR_NO_MEMORY. ERR_RTE is this device's own link going down
+            // (Wi-Fi disconnected), which the disconnect itself reports. Other send
+            // failures remain real errors.
             if (err == CHIP_ERROR_NO_MEMORY
 #if CHIP_SYSTEM_CONFIG_USE_LWIP
-                || err == System::MapErrorLwIP(ERR_MEM)
+                || err == System::MapErrorLwIP(ERR_MEM) || err == System::MapErrorLwIP(ERR_RTE)
 #endif // CHIP_SYSTEM_CONFIG_USE_LWIP
             )
             {
@@ -820,7 +822,9 @@ void SessionManager::UnauthenticatedMessageDispatch(const PacketHeader & partial
         optionalSession = mUnauthenticatedSessions.FindOrAllocateResponder(source.Value(), GetDefaultMRPConfig(), peerAddress);
         if (!optionalSession.HasValue())
         {
-            ChipLogError(Inet, "UnauthenticatedSession exhausted");
+            // Photon: more peers are starting a handshake at once than the table holds. Dropping the
+            // excess is the intended defence; those peers retry.
+            ChipLogProgress(Inet, "UnauthenticatedSession exhausted");
             return;
         }
     }
@@ -977,8 +981,18 @@ void SessionManager::SecureUnicastMessageDispatch(const PacketHeader & partialPa
     // creation.
     if (!secureSession->IsDefunct() && !secureSession->IsActiveSession() && !secureSession->IsPendingEviction())
     {
-        ChipLogError(Inet, "Secure transport received message on a session in an invalid state (state = '%s')",
-                     secureSession->GetStateStr());
+        if (secureSession->IsEstablishing())
+        {
+            // Photon: the peer sent on the new session before this side finished the handshake;
+            // the message is dropped and MRP retransmits it once the session is active.
+            ChipLogProgress(Inet, "Secure transport received message on a session in an invalid state (state = '%s')",
+                            secureSession->GetStateStr());
+        }
+        else
+        {
+            ChipLogError(Inet, "Secure transport received message on a session in an invalid state (state = '%s')",
+                         secureSession->GetStateStr());
+        }
         return;
     }
 

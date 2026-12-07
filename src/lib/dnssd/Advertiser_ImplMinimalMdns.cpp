@@ -39,6 +39,7 @@
 #include <lib/support/CHIPMem.h>
 #include <lib/support/IntrusiveList.h>
 #include <lib/support/StringBuilder.h>
+#include <system/SystemError.h>
 
 // Enable detailed mDNS logging for received queries
 #undef DETAIL_LOGGING
@@ -976,7 +977,19 @@ void AdvertiserMinMdns::AdvertiseRecords(BroadcastAdvertiseType type)
 
         if (err != CHIP_NO_ERROR)
         {
-            ChipLogError(Discovery, "Failed to advertise records: %" CHIP_ERROR_FORMAT, err.Format());
+#if CHIP_SYSTEM_CONFIG_USE_LWIP
+            // Photon: the announcement is several back-to-back multicast sends per interface, and right
+            // after the link comes up they exhaust the Wi-Fi TX buffers. mDNS is best-effort and queries
+            // are still answered, as on the reply path.
+            if (err == chip::System::MapErrorLwIP(ERR_MEM))
+            {
+                ChipLogProgress(Discovery, "Failed to advertise records: %" CHIP_ERROR_FORMAT, err.Format());
+            }
+            else
+#endif // CHIP_SYSTEM_CONFIG_USE_LWIP
+            {
+                ChipLogError(Discovery, "Failed to advertise records: %" CHIP_ERROR_FORMAT, err.Format());
+            }
         }
     }
 
