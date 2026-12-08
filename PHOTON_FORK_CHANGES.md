@@ -315,10 +315,10 @@ After changing a Photon cluster, regenerate and **commit the new untracked files
 
 The firmware apps set `CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS 1`, so an event logged after SNTP sync is stored with an epoch timestamp. An event logged between a cold boot and the first sync is stored with a system timestamp (milliseconds since `EventManagement` started), which the cloud cannot turn into a UTC time. The apps connect to MQTT only after SNTP sync, so the device knows UTC by the time it reads such an event out. F1 converts the timestamp at that point.
 
-### F1 — `src/app/EventManagement.cpp`, `src/app/EventLoggingTypes.h`
+### F1 — `src/app/EventManagement.cpp`, `src/app/EventManagement.h`, `src/app/EventLoggingTypes.h`
 
-- `EventLoadOutContext` gains `std::optional<System::Clock::Milliseconds64> mStartupEpochTime`.
-- `FetchEventsSince` sets it, under `CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS`, to `utcNow - (monotonicNow - mMonotonicStartupTime)` when `GetClock_RealTimeMS()` succeeds. `mMonotonicStartupTime` is the origin `LogEventPrivate` uses for system timestamps.
+- `EventManagement` and `EventLoadOutContext` each gain `std::optional<System::Clock::Milliseconds64> mStartupEpochTime`.
+- `FetchEventsSince`, under `CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS`, sets the `EventManagement` member once, the first time it runs with `GetClock_RealTimeMS()` succeeding, to `utcNow - (monotonicNow - mMonotonicStartupTime)`, and copies it into the load-out context on every read. `Init` clears it. `mMonotonicStartupTime` is the origin `LogEventPrivate` uses for system timestamps. Computing it once keeps a re-read event's time stable: recomputed per read, it moves with every SNTP slew, and the cloud keys door alerts by event time.
 - `EventIterator` turns a stored system timestamp into `Timestamp::Epoch(mStartupEpochTime + systemValue)` when it is set. The event buffer is not changed; only the copy in the report is. With the clock not synced the system timestamp is copied unchanged.
 - `CopyAndAdjustDeltaTime` writes the timestamp from `mCurrentTime` through `PutEventTimestamp`, so a converted event goes out as `EpochTimestamp` or `DeltaEpochTimestamp`. It writes an absolute timestamp instead of a delta when the time went backwards.
 - `CopyEventsSince` sets `mPreviousTime = mCurrentTime`, type and value. Upstream sets only `mValue`, so the previous type stays `kSystem`: an epoch event is never delta-encoded, and a system event that follows an epoch event in one read goes out as a `DeltaSystemTimestamp` against the epoch value, which `EventDataIB::Parser::ProcessEventTimestamp` rejects as malformed. Upstream `master` still has this line as of 2026-12-06; if the rebase target has fixed it, take upstream's version.

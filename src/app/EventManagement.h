@@ -41,6 +41,8 @@
 #include <platform/CHIPDeviceConfig.h>
 #include <system/SystemClock.h>
 
+#include <optional>
+
 /**
  * Events are stored in the LogStorageResources provided to
  * EventManagement::Init.
@@ -579,6 +581,7 @@ private:
     Timestamp mLastEventTimestamp{};  ///< The timestamp of the last event in this buffer
 
     System::Clock::Milliseconds64 mMonotonicStartupTime{};
+    std::optional<System::Clock::Milliseconds64> mStartupEpochTime;
 
     EventReporter * mpEventReporter = nullptr;
 };

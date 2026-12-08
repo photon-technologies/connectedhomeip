@@ -416,8 +416,8 @@ TEST_F(TestEventLoggingClockSync, SystemEventIsReportedAsEpochOnceClockIsSynced)
 
     mClock.Unsync();
     ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
-    EXPECT_TRUE(eventTimes[0].mTimestamp.IsSystem());
-    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, 1500u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsEpoch());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, kSyncedEpochTime.count() - 2000);
 }
 
 TEST_F(TestEventLoggingClockSync, MixedTimestampTypesDecodeToAbsoluteTimes)
@@ -457,6 +457,27 @@ TEST_F(TestEventLoggingClockSync, MixedTimestampTypesDecodeToAbsoluteTimes)
     EXPECT_TRUE(eventTimes[2].mTimestamp.IsEpoch());
     EXPECT_EQ(eventTimes[2].mTimestamp.mValue, kSyncedEpochTime.count() + 1000);
     EXPECT_TRUE(eventTimes[2].mDeltaEncoded);
+}
+
+TEST_F(TestEventLoggingClockSync, ConvertedTimeIsStableAcrossReadsAfterAClockCorrection)
+{
+    chip::app::EventManagement & logMgmt = chip::app::EventManagement::GetInstance();
+    mClock.Advance(chip::System::Clock::Milliseconds64(1500));
+    LogLivenessEvent(logMgmt);
+
+    mClock.Advance(chip::System::Clock::Milliseconds64(2000));
+    mClock.Sync(kSyncedEpochTime);
+
+    ReportedEventTime eventTimes[1];
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsEpoch());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, kSyncedEpochTime.count() - 2000);
+
+    mClock.Advance(chip::System::Clock::Milliseconds64(60000));
+    mClock.Sync(kSyncedEpochTime + chip::System::Clock::Milliseconds64(60000 + 250));
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsEpoch());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, kSyncedEpochTime.count() - 2000);
 }
 
 TEST_F(TestEventLoggingClockSync, SystemEventKeepsSystemTimestampWhileClockIsNotSynced)

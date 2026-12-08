@@ -119,6 +119,7 @@ CHIP_ERROR EventManagement::Init(Messaging::ExchangeManager * apExchangeManager,
     mBytesWritten = 0;
 
     mMonotonicStartupTime = aMonotonicStartupTime;
+    mStartupEpochTime.reset();
 
     mpEventReporter = apEventReporter;
 
@@ -679,10 +680,11 @@ CHIP_ERROR EventManagement::FetchEventsSince(TLVWriter & aWriter, const SingleLi
     context.mpInterestedEventPaths = apEventPathList;
 #if CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS
     System::Clock::Milliseconds64 utcTime;
-    if (System::SystemClock().GetClock_RealTimeMS(utcTime) == CHIP_NO_ERROR)
+    if (!mStartupEpochTime.has_value() && System::SystemClock().GetClock_RealTimeMS(utcTime) == CHIP_NO_ERROR)
     {
-        context.mStartupEpochTime = utcTime - (System::SystemClock().GetMonotonicMilliseconds64() - mMonotonicStartupTime);
+        mStartupEpochTime = utcTime - (System::SystemClock().GetMonotonicMilliseconds64() - mMonotonicStartupTime);
     }
+    context.mStartupEpochTime = mStartupEpochTime;
 #endif // CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS
     err = GetEventReader(reader, PriorityLevel::Critical, &bufWrapper);
     SuccessOrExit(err);
