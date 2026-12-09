@@ -9071,6 +9071,10 @@ NSString * MTRAttributeNameForID(MTRClusterIDType clusterID, MTRAttributeIDType 
             result = @"PublicIpv4Enabled";
             break;
 
+        case MTRAttributeIDTypeClusterPhotonSmartAttributeSetupStateID:
+            result = @"SetupState";
+            break;
+
         case MTRAttributeIDTypeClusterPhotonSmartAttributeGeneratedCommandListID:
             result = @"GeneratedCommandList";
             break;

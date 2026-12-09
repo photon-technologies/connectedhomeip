@@ -14672,6 +14672,12 @@ class ChipClusters:
                 "reportable": True,
                 "writable": True,
             },
+            0x00000008: {
+                "attributeName": "SetupState",
+                "attributeId": 0x00000008,
+                "type": "int",
+                "reportable": True,
+            },
             0x0000FFF8: {
                 "attributeName": "GeneratedCommandList",
                 "attributeId": 0x0000FFF8,

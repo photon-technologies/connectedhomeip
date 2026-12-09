@@ -48,6 +48,8 @@ CHIP_ERROR TypeInfo::DecodableType::Decode(TLV::TLVReader & reader, const Concre
         return DataModel::Decode(reader, publicIpv4Address);
     case Attributes::PublicIpv4Enabled::TypeInfo::GetAttributeId():
         return DataModel::Decode(reader, publicIpv4Enabled);
+    case Attributes::SetupState::TypeInfo::GetAttributeId():
+        return DataModel::Decode(reader, setupState);
     case Attributes::GeneratedCommandList::TypeInfo::GetAttributeId():
         return DataModel::Decode(reader, generatedCommandList);
     case Attributes::AcceptedCommandList::TypeInfo::GetAttributeId():

@@ -44,6 +44,10 @@ namespace PublicIpv4Enabled {
 inline constexpr AttributeId Id = 0x00000007;
 } // namespace PublicIpv4Enabled
 
+namespace SetupState {
+inline constexpr AttributeId Id = 0x00000008;
+} // namespace SetupState
+
 namespace GeneratedCommandList {
 inline constexpr AttributeId Id = Globals::Attributes::GeneratedCommandList::Id;
 } // namespace GeneratedCommandList

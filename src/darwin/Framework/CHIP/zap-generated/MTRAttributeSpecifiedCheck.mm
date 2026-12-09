@@ -6608,6 +6608,9 @@ static BOOL AttributeIsSpecifiedInPhotonSmartCluster(AttributeId aAttributeId)
     case Attributes::PublicIpv4Enabled::Id: {
         return YES;
     }
+    case Attributes::SetupState::Id: {
+        return YES;
+    }
     case Attributes::GeneratedCommandList::Id: {
         return YES;
     }

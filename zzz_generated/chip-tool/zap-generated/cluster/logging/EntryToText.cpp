@@ -4812,6 +4812,8 @@ char const * AttributeIdToText(chip::ClusterId cluster, chip::AttributeId id)
             return "PublicIpv4Address";
         case chip::app::Clusters::PhotonSmart::Attributes::PublicIpv4Enabled::Id:
             return "PublicIpv4Enabled";
+        case chip::app::Clusters::PhotonSmart::Attributes::SetupState::Id:
+            return "SetupState";
         case chip::app::Clusters::PhotonSmart::Attributes::GeneratedCommandList::Id:
             return "GeneratedCommandList";
         case chip::app::Clusters::PhotonSmart::Attributes::AcceptedCommandList::Id:

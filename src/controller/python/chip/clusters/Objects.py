@@ -52892,6 +52892,7 @@ class PhotonSmart(Cluster):
                 ClusterObjectFieldDescriptor(Label="insightsParams", Tag=0x00000005, Type=PhotonSmart.Structs.PhotonInsightsParamsStruct),
                 ClusterObjectFieldDescriptor(Label="publicIpv4Address", Tag=0x00000006, Type=uint),
                 ClusterObjectFieldDescriptor(Label="publicIpv4Enabled", Tag=0x00000007, Type=bool),
+                ClusterObjectFieldDescriptor(Label="setupState", Tag=0x00000008, Type=typing.Optional[PhotonSmart.Enums.SetupStateEnum]),
                 ClusterObjectFieldDescriptor(Label="generatedCommandList", Tag=0x0000FFF8, Type=typing.List[uint]),
                 ClusterObjectFieldDescriptor(Label="acceptedCommandList", Tag=0x0000FFF9, Type=typing.List[uint]),
                 ClusterObjectFieldDescriptor(Label="attributeList", Tag=0x0000FFFB, Type=typing.List[uint]),
@@ -52907,6 +52908,7 @@ class PhotonSmart(Cluster):
     insightsParams: PhotonSmart.Structs.PhotonInsightsParamsStruct = field(default_factory=lambda: PhotonSmart.Structs.PhotonInsightsParamsStruct())
     publicIpv4Address: uint = 0
     publicIpv4Enabled: bool = False
+    setupState: typing.Optional[PhotonSmart.Enums.SetupStateEnum] = None
     generatedCommandList: typing.List[uint] = field(default_factory=lambda: [])
     acceptedCommandList: typing.List[uint] = field(default_factory=lambda: [])
     attributeList: typing.List[uint] = field(default_factory=lambda: [])
@@ -52922,6 +52924,18 @@ class PhotonSmart(Cluster):
             # be used by code to process how it handles receiving an unknown
             # enum value. This specific value should never be transmitted.
             kUnknownEnumValue = 2
+
+        class SetupStateEnum(MatterIntEnum):
+            kConnecting = 0x00
+            kEnrolling = 0x01
+            kUpdateRequired = 0x02
+            kReady = 0x03
+            kFailed = 0x04
+            # All received enum values that are not listed above will be mapped
+            # to kUnknownEnumValue. This is a helper enum value that should only
+            # be used by code to process how it handles receiving an unknown
+            # enum value. This specific value should never be transmitted.
+            kUnknownEnumValue = 5
 
     class Bitmaps:
         class PublishQosBitmap(IntFlag):
@@ -53229,6 +53243,22 @@ class PhotonSmart(Cluster):
                 return ClusterObjectFieldDescriptor(Type=bool)
 
             value: bool = False
+
+        @dataclass
+        class SetupState(ClusterAttributeDescriptor):
+            @ChipUtility.classproperty
+            def cluster_id(cls) -> int:
+                return 0x15E7FC00
+
+            @ChipUtility.classproperty
+            def attribute_id(cls) -> int:
+                return 0x00000008
+
+            @ChipUtility.classproperty
+            def attribute_type(cls) -> ClusterObjectFieldDescriptor:
+                return ClusterObjectFieldDescriptor(Type=typing.Optional[PhotonSmart.Enums.SetupStateEnum])
+
+            value: typing.Optional[PhotonSmart.Enums.SetupStateEnum] = None
 
         @dataclass
         class GeneratedCommandList(ClusterAttributeDescriptor):

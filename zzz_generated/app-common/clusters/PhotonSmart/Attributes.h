@@ -140,6 +140,18 @@ struct TypeInfo
     static constexpr bool MustUseTimedWrite() { return false; }
 };
 } // namespace PublicIpv4Enabled
+namespace SetupState {
+struct TypeInfo
+{
+    using Type             = chip::app::Clusters::PhotonSmart::SetupStateEnum;
+    using DecodableType    = chip::app::Clusters::PhotonSmart::SetupStateEnum;
+    using DecodableArgType = chip::app::Clusters::PhotonSmart::SetupStateEnum;
+
+    static constexpr ClusterId GetClusterId() { return Clusters::PhotonSmart::Id; }
+    static constexpr AttributeId GetAttributeId() { return Attributes::SetupState::Id; }
+    static constexpr bool MustUseTimedWrite() { return false; }
+};
+} // namespace SetupState
 namespace GeneratedCommandList {
 struct TypeInfo : public Clusters::Globals::Attributes::GeneratedCommandList::TypeInfo
 {
@@ -187,6 +199,8 @@ struct TypeInfo
         Attributes::InsightsParams::TypeInfo::DecodableType insightsParams;
         Attributes::PublicIpv4Address::TypeInfo::DecodableType publicIpv4Address = static_cast<uint32_t>(0);
         Attributes::PublicIpv4Enabled::TypeInfo::DecodableType publicIpv4Enabled = static_cast<bool>(0);
+        Attributes::SetupState::TypeInfo::DecodableType setupState =
+            static_cast<chip::app::Clusters::PhotonSmart::SetupStateEnum>(0);
         Attributes::GeneratedCommandList::TypeInfo::DecodableType generatedCommandList;
         Attributes::AcceptedCommandList::TypeInfo::DecodableType acceptedCommandList;
         Attributes::AttributeList::TypeInfo::DecodableType attributeList;

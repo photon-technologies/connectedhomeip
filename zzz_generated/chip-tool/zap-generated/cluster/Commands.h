@@ -17446,6 +17446,7 @@ private:
 | * InsightsParams                                                    | 0x0005 |
 | * PublicIpv4Address                                                 | 0x0006 |
 | * PublicIpv4Enabled                                                 | 0x0007 |
+| * SetupState                                                        | 0x0008 |
 | * GeneratedCommandList                                              | 0xFFF8 |
 | * AcceptedCommandList                                               | 0xFFF9 |
 | * AttributeList                                                     | 0xFFFB |
@@ -31772,6 +31773,7 @@ void registerClusterPhotonSmart(Commands & commands, CredentialIssuerCommands * 
         make_unique<ReadAttribute>(Id, "insights-params", Attributes::InsightsParams::Id, credsIssuerConfig),              //
         make_unique<ReadAttribute>(Id, "public-ipv4address", Attributes::PublicIpv4Address::Id, credsIssuerConfig),        //
         make_unique<ReadAttribute>(Id, "public-ipv4enabled", Attributes::PublicIpv4Enabled::Id, credsIssuerConfig),        //
+        make_unique<ReadAttribute>(Id, "setup-state", Attributes::SetupState::Id, credsIssuerConfig),                      //
         make_unique<ReadAttribute>(Id, "generated-command-list", Attributes::GeneratedCommandList::Id, credsIssuerConfig), //
         make_unique<ReadAttribute>(Id, "accepted-command-list", Attributes::AcceptedCommandList::Id, credsIssuerConfig),   //
         make_unique<ReadAttribute>(Id, "attribute-list", Attributes::AttributeList::Id, credsIssuerConfig),                //
@@ -31794,6 +31796,8 @@ void registerClusterPhotonSmart(Commands & commands, CredentialIssuerCommands * 
                                               WriteCommandType::kForceWrite, credsIssuerConfig), //
         make_unique<WriteAttribute<bool>>(Id, "public-ipv4enabled", 0, 1, Attributes::PublicIpv4Enabled::Id,
                                           WriteCommandType::kWrite, credsIssuerConfig), //
+        make_unique<WriteAttribute<chip::app::Clusters::PhotonSmart::SetupStateEnum>>(
+            Id, "setup-state", 0, UINT8_MAX, Attributes::SetupState::Id, WriteCommandType::kForceWrite, credsIssuerConfig), //
         make_unique<WriteAttributeAsComplex<chip::app::DataModel::List<const chip::CommandId>>>(
             Id, "generated-command-list", Attributes::GeneratedCommandList::Id, WriteCommandType::kForceWrite,
             credsIssuerConfig), //
@@ -31814,6 +31818,7 @@ void registerClusterPhotonSmart(Commands & commands, CredentialIssuerCommands * 
         make_unique<SubscribeAttribute>(Id, "insights-params", Attributes::InsightsParams::Id, credsIssuerConfig),              //
         make_unique<SubscribeAttribute>(Id, "public-ipv4address", Attributes::PublicIpv4Address::Id, credsIssuerConfig),        //
         make_unique<SubscribeAttribute>(Id, "public-ipv4enabled", Attributes::PublicIpv4Enabled::Id, credsIssuerConfig),        //
+        make_unique<SubscribeAttribute>(Id, "setup-state", Attributes::SetupState::Id, credsIssuerConfig),                      //
         make_unique<SubscribeAttribute>(Id, "generated-command-list", Attributes::GeneratedCommandList::Id, credsIssuerConfig), //
         make_unique<SubscribeAttribute>(Id, "accepted-command-list", Attributes::AcceptedCommandList::Id, credsIssuerConfig),   //
         make_unique<SubscribeAttribute>(Id, "attribute-list", Attributes::AttributeList::Id, credsIssuerConfig),                //

@@ -19373,6 +19373,17 @@ public class ClusterReadMapping {
           readPhotonSmartPublicIpv4EnabledCommandParams
         );
         result.put("readPublicIpv4EnabledAttribute", readPhotonSmartPublicIpv4EnabledAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readPhotonSmartSetupStateCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readPhotonSmartSetupStateAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.PhotonSmartCluster) cluster).readSetupStateAttribute(
+              (ChipClusters.IntegerAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedIntegerAttributeCallback(),
+          readPhotonSmartSetupStateCommandParams
+        );
+        result.put("readSetupStateAttribute", readPhotonSmartSetupStateAttributeInteractionInfo);
      Map<String, CommandParameterInfo> readPhotonSmartGeneratedCommandListCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
         InteractionInfo readPhotonSmartGeneratedCommandListAttributeInteractionInfo = new InteractionInfo(
           (cluster, callback, commandArguments) -> {

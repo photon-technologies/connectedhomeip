@@ -51,6 +51,10 @@ namespace PublicIpv4Enabled {
 inline constexpr DataModel::AttributeEntry kMetadataEntry(PublicIpv4Enabled::Id, BitFlags<DataModel::AttributeQualityFlags>(),
                                                           Access::Privilege::kAdminister, Access::Privilege::kAdminister);
 } // namespace PublicIpv4Enabled
+namespace SetupState {
+inline constexpr DataModel::AttributeEntry kMetadataEntry(SetupState::Id, BitFlags<DataModel::AttributeQualityFlags>(),
+                                                          Access::Privilege::kView, std::nullopt);
+} // namespace SetupState
 
 } // namespace Attributes
 

@@ -21022,6 +21022,17 @@ static id _Nullable DecodeAttributeValueForPhotonSmartCluster(AttributeId aAttri
         value = [NSNumber numberWithBool:cppValue];
         return value;
     }
+    case Attributes::SetupState::Id: {
+        using TypeInfo = Attributes::SetupState::TypeInfo;
+        TypeInfo::DecodableType cppValue;
+        *aError = DataModel::Decode(aReader, cppValue);
+        if (*aError != CHIP_NO_ERROR) {
+            return nil;
+        }
+        NSNumber * _Nonnull value;
+        value = [NSNumber numberWithUnsignedChar:chip::to_underlying(cppValue)];
+        return value;
+    }
     default: {
         // Not a known PhotonSmart attribute.
         break;
