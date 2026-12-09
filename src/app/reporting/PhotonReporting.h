@@ -5,15 +5,33 @@
 
 #include <app/AttributePathParams.h>
 #include <app/ConcreteEventPath.h>
+#include <app/EventLoggingTypes.h>
+#include <lib/core/DataModelTypes.h>
 
-/** @brief Reporting Attribute Change
- *
- * This function is called by the framework when an attribute managed by the
- * framework changes.  The application should call this function when an
- * externally-managed attribute changes.  This function triggers attribute
- * reports for subscriptions as needed.
- */
-void PhotonReportingAttributeChangeCallback(const chip::app::AttributePathParams & path);
-void PhotonReportingNewEventGenerated(chip::app::ConcreteEventPath & aPath, uint8_t fabricIndex, uint8_t priority, uint64_t timestamp
-, uint8_t * buf, uint32_t aBytesConsumed);
+namespace chip {
+namespace app {
+namespace PhotonReporting {
 
+// An attribute was marked dirty (Engine::SetDirty).
+using AttributeChangedHook = void (*)(const AttributePathParams & path);
+
+// An event was logged, under this event number and timestamp.
+using EventLoggedHook = void (*)(const ConcreteEventPath & path, FabricIndex fabricIndex, PriorityLevel priority,
+                                 EventNumber eventNumber, const Timestamp & timestamp);
+
+struct Hooks
+{
+    AttributeChangedHook attributeChanged = nullptr;
+    EventLoggedHook eventLogged           = nullptr;
+};
+
+// Register before the stack starts. Passing the hooks by type makes a signature drift a compile error.
+void SetHooks(const Hooks & hooks);
+
+void NotifyAttributeChanged(const AttributePathParams & path);
+void NotifyEventLogged(const ConcreteEventPath & path, FabricIndex fabricIndex, PriorityLevel priority, EventNumber eventNumber,
+                       const Timestamp & timestamp);
+
+} // namespace PhotonReporting
+} // namespace app
+} // namespace chip
