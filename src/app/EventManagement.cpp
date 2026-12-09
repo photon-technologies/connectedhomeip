@@ -370,23 +370,6 @@ CircularEventBuffer * EventManagement::GetPriorityBuffer(PriorityLevel aPriority
     return buf;
 }
 
-namespace {
-CHIP_ERROR PutEventTimestamp(TLVWriter & aWriter, const EventLoadOutContext & aContext)
-{
-    const Timestamp & current  = aContext.mCurrentTime;
-    const Timestamp & previous = aContext.mPreviousTime;
-    if (!aContext.mFirst && (current.mType == previous.mType) && (current.mValue >= previous.mValue))
-    {
-        const EventDataIB::Tag deltaTag =
-            current.IsSystem() ? EventDataIB::Tag::kDeltaSystemTimestamp : EventDataIB::Tag::kDeltaEpochTimestamp;
-        return aWriter.Put(TLV::ContextTag(deltaTag), current.mValue - previous.mValue);
-    }
-    const EventDataIB::Tag absoluteTag =
-        current.IsSystem() ? EventDataIB::Tag::kSystemTimestamp : EventDataIB::Tag::kEpochTimestamp;
-    return aWriter.Put(TLV::ContextTag(absoluteTag), current.mValue);
-}
-} // namespace
-
 CHIP_ERROR EventManagement::CopyAndAdjustDeltaTime(const TLVReader & aReader, size_t aDepth, void * apContext)
 {
     CopyAndAdjustDeltaTimeContext * ctx = static_cast<CopyAndAdjustDeltaTimeContext *>(apContext);
@@ -397,10 +380,22 @@ CHIP_ERROR EventManagement::CopyAndAdjustDeltaTime(const TLVReader & aReader, si
         // Does not go on the wire.
         return CHIP_NO_ERROR;
     }
-    if ((aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kSystemTimestamp)) ||
-        (aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kEpochTimestamp)))
+    // A system timestamp that EventIterator converted to epoch goes out absolute, as stored epoch timestamps do.
+    if ((aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kSystemTimestamp)) && ctx->mpContext->mCurrentTime.IsEpoch())
     {
-        return PutEventTimestamp(*ctx->mpWriter, *ctx->mpContext);
+        return ctx->mpWriter->Put(TLV::ContextTag(EventDataIB::Tag::kEpochTimestamp), ctx->mpContext->mCurrentTime.mValue);
+    }
+    if ((aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kSystemTimestamp)) && !(ctx->mpContext->mFirst) &&
+        (ctx->mpContext->mCurrentTime.mType == ctx->mpContext->mPreviousTime.mType))
+    {
+        return ctx->mpWriter->Put(TLV::ContextTag(EventDataIB::Tag::kDeltaSystemTimestamp),
+                                  ctx->mpContext->mCurrentTime.mValue - ctx->mpContext->mPreviousTime.mValue);
+    }
+    if ((aReader.GetTag() == TLV::ContextTag(EventDataIB::Tag::kEpochTimestamp)) && !(ctx->mpContext->mFirst) &&
+        (ctx->mpContext->mCurrentTime.mType == ctx->mpContext->mPreviousTime.mType))
+    {
+        return ctx->mpWriter->Put(TLV::ContextTag(EventDataIB::Tag::kDeltaEpochTimestamp),
+                                  ctx->mpContext->mCurrentTime.mValue - ctx->mpContext->mPreviousTime.mValue);
     }
 
     return ctx->mpWriter->CopyElement(reader);
@@ -658,8 +653,8 @@ CHIP_ERROR EventManagement::CopyEventsSince(const TLVReader & aReader, size_t aD
             return err;
         }
 
-        loadOutContext->mPreviousTime = loadOutContext->mCurrentTime;
-        loadOutContext->mFirst        = false;
+        loadOutContext->mPreviousTime.mValue = loadOutContext->mCurrentTime.mValue;
+        loadOutContext->mFirst               = false;
         loadOutContext->mEventCount++;
     }
     return err;
