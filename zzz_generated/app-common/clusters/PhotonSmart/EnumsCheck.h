@@ -32,6 +32,7 @@ static auto __attribute__((unused)) EnsureKnownEnumValue(PhotonSmart::MqttTransp
     {
     case EnumType::kSsl:
     case EnumType::kWss:
+    case EnumType::kSSLWithWSSFallback:
         return val;
     default:
         return EnumType::kUnknownEnumValue;

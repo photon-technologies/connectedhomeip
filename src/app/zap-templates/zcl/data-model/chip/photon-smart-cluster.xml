@@ -6,6 +6,7 @@
     <cluster code="0x15E7FC00"/>
     <item value="0x0000" name="SSL"/>
     <item value="0x0001" name="WSS"/>
+    <item value="0x0002" name="SSLWithWSSFallback"/>
   </enum>
   <!-- SetupStateEnum: where the device is in its first setup, for a controller on the local link. -->
   <enum name="SetupStateEnum" type="enum8">
