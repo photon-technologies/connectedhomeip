@@ -17,10 +17,13 @@
  */
 
 #include <access/SubjectDescriptor.h>
+#include <app/EventHeader.h>
 #include <app/EventLoggingDelegate.h>
 #include <app/EventLoggingTypes.h>
 #include <app/EventManagement.h>
 #include <app/InteractionModelEngine.h>
+#include <app/MessageDef/EventDataIB.h>
+#include <app/MessageDef/EventReportIB.h>
 #include <app/tests/AppTestContext.h>
 #include <data-model-providers/codegen/Instance.h>
 #include <lib/core/CHIPCore.h>
@@ -36,6 +39,7 @@
 #include <messaging/ExchangeContext.h>
 #include <messaging/Flags.h>
 #include <platform/CHIPDeviceLayer.h>
+#include <system/SystemClock.h>
 #include <system/TLVPacketBufferBackingStore.h>
 
 #include <lib/core/StringBuilderAdapters.h>
@@ -284,6 +288,214 @@ TEST_F(TestEventLogging, TestCheckLogEventWithDiscardLowEvent)
     testEventGenerator.SetStatus(1);
     EXPECT_EQ(logMgmt.LogEvent(&testEventGenerator, options, eid6), CHIP_NO_ERROR);
     CheckLogState(logMgmt, 3, chip::app::PriorityLevel::Debug);
+}
+
+class SyncableClock : public chip::System::Clock::Internal::MockClock
+{
+public:
+    CHIP_ERROR GetClock_RealTime(chip::System::Clock::Microseconds64 & aCurTime) override
+    {
+        VerifyOrReturnError(mRealTimeSynced, CHIP_ERROR_REAL_TIME_NOT_SYNCED);
+        return MockClock::GetClock_RealTime(aCurTime);
+    }
+
+    CHIP_ERROR GetClock_RealTimeMS(chip::System::Clock::Milliseconds64 & aCurTime) override
+    {
+        VerifyOrReturnError(mRealTimeSynced, CHIP_ERROR_REAL_TIME_NOT_SYNCED);
+        return MockClock::GetClock_RealTimeMS(aCurTime);
+    }
+
+    void Sync(chip::System::Clock::Milliseconds64 aRealTime)
+    {
+        SetClock_RealTime(aRealTime);
+        mRealTimeSynced = true;
+    }
+
+    void Unsync() { mRealTimeSynced = false; }
+
+    void Advance(chip::System::Clock::Milliseconds64 aIncrement)
+    {
+        AdvanceMonotonic(aIncrement);
+        AdvanceRealTime(aIncrement);
+    }
+
+private:
+    bool mRealTimeSynced = false;
+};
+
+constexpr chip::System::Clock::Milliseconds64 kStartupMonotonicTime(5000);
+constexpr chip::System::Clock::Milliseconds64 kSyncedEpochTime(1765000000000);
+
+class TestEventLoggingClockSync : public TestEventLogging
+{
+public:
+    void SetUp() override
+    {
+        mRealClock = &chip::System::SystemClock();
+        mClock.SetMonotonic(kStartupMonotonicTime);
+        chip::System::Clock::Internal::SetSystemClockForTesting(&mClock);
+        TestEventLogging::SetUp();
+    }
+
+    void TearDown() override
+    {
+        TestEventLogging::TearDown();
+        chip::System::Clock::Internal::SetSystemClockForTesting(mRealClock);
+    }
+
+protected:
+    SyncableClock mClock;
+
+private:
+    chip::System::Clock::ClockBase * mRealClock = nullptr;
+};
+
+void LogLivenessEvent(chip::app::EventManagement & aLogMgmt)
+{
+    TestEventGenerator testEventGenerator;
+    testEventGenerator.SetStatus(0);
+    chip::app::EventOptions options;
+    options.mPath     = { kTestEndpointId1, kLivenessClusterId, kLivenessChangeEvent };
+    options.mPriority = chip::app::PriorityLevel::Info;
+    chip::EventNumber eventNumber;
+    EXPECT_EQ(aLogMgmt.LogEvent(&testEventGenerator, options, eventNumber), CHIP_NO_ERROR);
+}
+
+struct ReportedEventTime
+{
+    chip::app::Timestamp mTimestamp;
+    bool mDeltaEncoded = false;
+};
+
+size_t FetchEventTimes(chip::app::EventManagement & aLogMgmt, chip::Span<ReportedEventTime> aEventTimes)
+{
+    uint8_t backingStore[512];
+    chip::TLV::TLVWriter writer;
+    writer.Init(backingStore);
+    chip::SingleLinkedListNode<chip::app::EventPathParams> wildcardPath;
+    chip::EventNumber startingEventNumber = 0;
+    size_t eventCount                     = 0;
+    CHIP_ERROR err =
+        aLogMgmt.FetchEventsSince(writer, &wildcardPath, startingEventNumber, eventCount, chip::Access::SubjectDescriptor{});
+    EXPECT_TRUE(err == CHIP_NO_ERROR || err == CHIP_END_OF_TLV);
+
+    chip::TLV::TLVReader reader;
+    reader.Init(backingStore, writer.GetLengthWritten());
+    chip::app::EventHeader header;
+    size_t decodedCount = 0;
+    while ((decodedCount < aEventTimes.size()) && (reader.Next() == CHIP_NO_ERROR))
+    {
+        chip::app::EventReportIB::Parser report;
+        chip::app::EventDataIB::Parser data;
+        EXPECT_EQ(report.Init(reader), CHIP_NO_ERROR);
+        EXPECT_EQ(report.GetEventData(&data), CHIP_NO_ERROR);
+        EXPECT_EQ(data.DecodeEventHeader(header), CHIP_NO_ERROR);
+        uint64_t delta;
+        aEventTimes[decodedCount].mTimestamp = header.mTimestamp;
+        aEventTimes[decodedCount].mDeltaEncoded =
+            (data.GetDeltaEpochTimestamp(&delta) == CHIP_NO_ERROR) || (data.GetDeltaSystemTimestamp(&delta) == CHIP_NO_ERROR);
+        decodedCount++;
+    }
+    EXPECT_EQ(decodedCount, eventCount);
+    return decodedCount;
+}
+
+TEST_F(TestEventLoggingClockSync, SystemEventIsReportedAsEpochOnceClockIsSynced)
+{
+    chip::app::EventManagement & logMgmt = chip::app::EventManagement::GetInstance();
+    mClock.Advance(chip::System::Clock::Milliseconds64(1500));
+    LogLivenessEvent(logMgmt);
+
+    mClock.Advance(chip::System::Clock::Milliseconds64(2000));
+    mClock.Sync(kSyncedEpochTime);
+
+    ReportedEventTime eventTimes[1];
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsEpoch());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, kSyncedEpochTime.count() - 2000);
+
+    mClock.Unsync();
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsEpoch());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, kSyncedEpochTime.count() - 2000);
+}
+
+TEST_F(TestEventLoggingClockSync, EventsFromBeforeAndAfterSyncAreReportedAsAbsoluteEpoch)
+{
+    chip::app::EventManagement & logMgmt = chip::app::EventManagement::GetInstance();
+    mClock.Advance(chip::System::Clock::Milliseconds64(1000));
+    LogLivenessEvent(logMgmt);
+    mClock.Advance(chip::System::Clock::Milliseconds64(1000));
+    LogLivenessEvent(logMgmt);
+
+    mClock.Advance(chip::System::Clock::Milliseconds64(1000));
+    mClock.Sync(kSyncedEpochTime);
+    LogLivenessEvent(logMgmt);
+    mClock.Advance(chip::System::Clock::Milliseconds64(1000));
+    LogLivenessEvent(logMgmt);
+
+    ReportedEventTime eventTimes[4];
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 4u);
+    const uint64_t expected[] = { kSyncedEpochTime.count() - 2000, kSyncedEpochTime.count() - 1000, kSyncedEpochTime.count(),
+                                  kSyncedEpochTime.count() + 1000 };
+    for (size_t i = 0; i < 4; i++)
+    {
+        EXPECT_TRUE(eventTimes[i].mTimestamp.IsEpoch());
+        EXPECT_EQ(eventTimes[i].mTimestamp.mValue, expected[i]);
+        EXPECT_FALSE(eventTimes[i].mDeltaEncoded);
+    }
+}
+
+TEST_F(TestEventLoggingClockSync, SystemEventsAreDeltaEncodedWhileClockIsNotSynced)
+{
+    chip::app::EventManagement & logMgmt = chip::app::EventManagement::GetInstance();
+    mClock.Advance(chip::System::Clock::Milliseconds64(1000));
+    LogLivenessEvent(logMgmt);
+    mClock.Advance(chip::System::Clock::Milliseconds64(1000));
+    LogLivenessEvent(logMgmt);
+
+    ReportedEventTime eventTimes[2];
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 2u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsSystem());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, 1000u);
+    EXPECT_FALSE(eventTimes[0].mDeltaEncoded);
+    EXPECT_TRUE(eventTimes[1].mTimestamp.IsSystem());
+    EXPECT_EQ(eventTimes[1].mTimestamp.mValue, 2000u);
+    EXPECT_TRUE(eventTimes[1].mDeltaEncoded);
+}
+
+TEST_F(TestEventLoggingClockSync, ConvertedTimeIsStableAcrossReadsAfterAClockCorrection)
+{
+    chip::app::EventManagement & logMgmt = chip::app::EventManagement::GetInstance();
+    mClock.Advance(chip::System::Clock::Milliseconds64(1500));
+    LogLivenessEvent(logMgmt);
+
+    mClock.Advance(chip::System::Clock::Milliseconds64(2000));
+    mClock.Sync(kSyncedEpochTime);
+
+    ReportedEventTime eventTimes[1];
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsEpoch());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, kSyncedEpochTime.count() - 2000);
+
+    mClock.Advance(chip::System::Clock::Milliseconds64(60000));
+    mClock.Sync(kSyncedEpochTime + chip::System::Clock::Milliseconds64(60000 + 250));
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsEpoch());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, kSyncedEpochTime.count() - 2000);
+}
+
+TEST_F(TestEventLoggingClockSync, SystemEventKeepsSystemTimestampWhileClockIsNotSynced)
+{
+    chip::app::EventManagement & logMgmt = chip::app::EventManagement::GetInstance();
+    mClock.Advance(chip::System::Clock::Milliseconds64(1500));
+    LogLivenessEvent(logMgmt);
+    mClock.Advance(chip::System::Clock::Milliseconds64(2000));
+
+    ReportedEventTime eventTimes[1];
+    ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
+    EXPECT_TRUE(eventTimes[0].mTimestamp.IsSystem());
+    EXPECT_EQ(eventTimes[0].mTimestamp.mValue, 1500u);
 }
 
 } // namespace

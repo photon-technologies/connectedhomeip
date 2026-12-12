@@ -14,7 +14,7 @@ rebase/sync onto a newer upstream can be reproduced precisely.
   `libMatterJson`, `AndroidPlatform`) under `app/thirdparty/connectedhomeip/libs/`, plus the
   cluster XMLs it uses under `app/matter-spec/`, all pinned to one `fresh-v1.4.0-photon.N` tag in
   `app/matter-fork.lock`.
-- Last updated: 2026-12-05.
+- Last updated: 2026-12-12.
 
 ---
 
@@ -28,7 +28,7 @@ rebase/sync onto a newer upstream can be reproduced precisely.
 3. **Category C — ignore/revert** (file-mode flip + submodule dirtiness; not real changes).
 4. **Category D — separate workstreams** (iOS), out of scope here.
 5. **Category F — carry the recorded decisions** (1.4.0 declaration, the Photon reporting hooks,
-   upstream code to take from upstream).
+   UTC times for events logged before the first clock sync, upstream code to take from upstream).
 6. **Rebuild 4 ABIs + re-vendor** into the app (see "Build & re-vendor recipe").
 7. **Re-run on-device verification** (commissioning end-to-end, fabric-GC, 16 KB) — per the
    matter-commissioning skill, an SDK bump requires re-validating callback/ICD paths.
@@ -355,6 +355,24 @@ After changing a Photon cluster, regenerate and **commit the new untracked files
   namespace `PHOTON` on the 24K `fctry` partition, which esp-photon-agent also writes
   (`photon_system/Kconfig`). It is Photon code in the SDK; moving it to esp-photon-matter, and
   agreeing key names with esp-photon-agent, is still to do.
+- **UTC times for events logged before the first clock sync** (`src/app/EventManagement.cpp`,
+  `src/app/EventManagement.h`, `src/app/EventLoggingTypes.h`). The firmware apps set
+  `CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS 1`, so an event logged after SNTP sync has an epoch timestamp,
+  while one logged between a cold boot and the first sync has a system timestamp the cloud cannot place. The apps
+  read events out only after sync, so the fork converts them then:
+  - `EventManagement` and `EventLoadOutContext` each gain `std::optional<System::Clock::Milliseconds64>
+    mStartupEpochTime`. `FetchEventsSince`, under `CHIP_DEVICE_CONFIG_EVENT_LOGGING_UTC_TIMESTAMPS`, sets it once,
+    the first time `GetClock_RealTimeMS()` succeeds, to `utcNow - (monotonicNow - mMonotonicStartupTime)`, and
+    copies it into the load-out context on every read; `Init` clears it. Computing it once keeps a re-read event's
+    time stable through SNTP slews (the cloud keys door alerts by event time).
+  - `EventIterator` turns a stored system timestamp into `Timestamp::Epoch(mStartupEpochTime + systemValue)`. The
+    event buffer is unchanged; with the clock not synced the system timestamp is copied as is.
+  - `CopyAndAdjustDeltaTime` writes a converted event as an absolute `EpochTimestamp`, as upstream does for a
+    stored epoch event. Device Ingest `main` reads only absolute epoch timestamps.
+  - Upstream's `CopyEventsSince` copies only `mPreviousTime.mValue`, never the type, so an epoch timestamp is never
+    delta-encoded. Keep that line. If a rebase target tracks the type, epoch events go out as
+    `DeltaEpochTimestamp`: check that Device Ingest decodes them first.
+  - Tests: the `TestEventLoggingClockSync` cases in `src/app/tests/TestEventLogging.cpp`.
 
 ---
 
