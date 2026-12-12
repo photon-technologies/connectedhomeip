@@ -754,8 +754,6 @@ CHIP_ERROR Engine::BuildAndSendSingleReportData(ReadHandler * apReadHandler)
 
     reportBufferMaxSize = apReadHandler->GetReportBufferMaxSize();
 
-    ChipLogDetail(DataManagement, "<RE> Buffer Max Size (%" PRIuPTR " bytes)...", reportBufferMaxSize);
-
     bufHandle = System::PacketBufferHandle::New(reportBufferMaxSize);
     VerifyOrExit(!bufHandle.IsNull(), err = CHIP_ERROR_NO_MEMORY);
 
@@ -1111,7 +1109,7 @@ CHIP_ERROR Engine::SetDirty(const AttributePathParams & aAttributePath)
 {
 
     //TODO: Add Custom Delegate Callback here
-    PhotonReportingAttributeChangeCallback(aAttributePath);
+    PhotonReporting::NotifyAttributeChanged(aAttributePath);
 
     BumpDirtySetGeneration();
 
