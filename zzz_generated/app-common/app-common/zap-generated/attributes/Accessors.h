@@ -5978,6 +5978,14 @@ Protocols::InteractionModel::Status Set(EndpointId endpoint, uint32_t value);
 Protocols::InteractionModel::Status Set(EndpointId endpoint, uint32_t value, MarkAttributeDirty markDirty);
 } // namespace PublicIpv4Address
 
+namespace SetupState {
+Protocols::InteractionModel::Status Get(EndpointId endpoint,
+                                        chip::app::Clusters::PhotonSmart::SetupStateEnum * value); // SetupStateEnum
+Protocols::InteractionModel::Status Set(EndpointId endpoint, chip::app::Clusters::PhotonSmart::SetupStateEnum value);
+Protocols::InteractionModel::Status Set(EndpointId endpoint, chip::app::Clusters::PhotonSmart::SetupStateEnum value,
+                                        MarkAttributeDirty markDirty);
+} // namespace SetupState
+
 namespace FeatureMap {
 Protocols::InteractionModel::Status Get(EndpointId endpoint, uint32_t * value); // bitmap32
 Protocols::InteractionModel::Status Set(EndpointId endpoint, uint32_t value);

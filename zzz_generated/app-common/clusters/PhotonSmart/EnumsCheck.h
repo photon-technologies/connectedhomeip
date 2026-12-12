@@ -37,6 +37,21 @@ static auto __attribute__((unused)) EnsureKnownEnumValue(PhotonSmart::MqttTransp
         return EnumType::kUnknownEnumValue;
     }
 }
+static auto __attribute__((unused)) EnsureKnownEnumValue(PhotonSmart::SetupStateEnum val)
+{
+    using EnumType = PhotonSmart::SetupStateEnum;
+    switch (val)
+    {
+    case EnumType::kConnecting:
+    case EnumType::kEnrolling:
+    case EnumType::kUpdateRequired:
+    case EnumType::kReady:
+    case EnumType::kFailed:
+        return val;
+    default:
+        return EnumType::kUnknownEnumValue;
+    }
+}
 } // namespace Clusters
 } // namespace app
 } // namespace chip

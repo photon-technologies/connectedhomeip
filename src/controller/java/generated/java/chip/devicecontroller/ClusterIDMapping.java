@@ -20431,6 +20431,7 @@ public class ClusterIDMapping {
             InsightsParams(5L),
             PublicIpv4Address(6L),
             PublicIpv4Enabled(7L),
+            SetupState(8L),
             GeneratedCommandList(65528L),
             AcceptedCommandList(65529L),
             AttributeList(65531L),

@@ -11316,6 +11316,14 @@ cluster PhotonSmart = 367524864 {
     kWSS = 1 [spec_name = "WSS"];
   }
 
+  enum SetupStateEnum : enum8 {
+    kConnecting = 0;
+    kEnrolling = 1;
+    kUpdateRequired = 2;
+    kReady = 3;
+    kFailed = 4;
+  }
+
   bitmap PublishQosBitmap : bitmap32 {
     kFullReport = 0x1;
     kAttributeReport = 0x2;
@@ -11389,6 +11397,7 @@ cluster PhotonSmart = 367524864 {
   readonly attribute access(read: administer) PhotonInsightsParamsStruct insightsParams = 5;
   readonly attribute access(read: administer) int32u publicIpv4Address = 6;
   attribute access(read: administer, write: administer) boolean publicIpv4Enabled = 7;
+  readonly attribute optional SetupStateEnum setupState = 8;
   readonly attribute command_id generatedCommandList[] = 65528;
   readonly attribute command_id acceptedCommandList[] = 65529;
   readonly attribute attrib_id attributeList[] = 65531;

@@ -40,6 +40,21 @@ enum class MqttTransport : uint8_t
     kUnknownEnumValue = 2,
 };
 
+// Enum for SetupStateEnum
+enum class SetupStateEnum : uint8_t
+{
+    kConnecting     = 0x00,
+    kEnrolling      = 0x01,
+    kUpdateRequired = 0x02,
+    kReady          = 0x03,
+    kFailed         = 0x04,
+    // All received enum values that are not listed above will be mapped
+    // to kUnknownEnumValue. This is a helper enum value that should only
+    // be used by code to process how it handles receiving and unknown
+    // enum value. This specific should never be transmitted.
+    kUnknownEnumValue = 5,
+};
+
 // Bitmap for PublishQosBitmap
 enum class PublishQosBitmap : uint32_t
 {
