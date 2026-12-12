@@ -31,13 +31,14 @@ namespace PhotonSmart {
 // Enum for MqttTransport
 enum class MqttTransport : uint8_t
 {
-    kSsl = 0x00,
-    kWss = 0x01,
+    kSsl                = 0x00,
+    kWss                = 0x01,
+    kSSLWithWSSFallback = 0x02,
     // All received enum values that are not listed above will be mapped
     // to kUnknownEnumValue. This is a helper enum value that should only
     // be used by code to process how it handles receiving and unknown
     // enum value. This specific should never be transmitted.
-    kUnknownEnumValue = 2,
+    kUnknownEnumValue = 3,
 };
 
 // Enum for SetupStateEnum

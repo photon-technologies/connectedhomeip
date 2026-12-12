@@ -23043,6 +23043,7 @@ typedef NS_ENUM(uint16_t, MTRCommodityMeteringMeasurementType) {
 typedef NS_ENUM(uint8_t, MTRPhotonSmartMqttTransport) {
     MTRPhotonSmartMqttTransportSSL MTR_PROVISIONALLY_AVAILABLE = 0x00,
     MTRPhotonSmartMqttTransportWSS MTR_PROVISIONALLY_AVAILABLE = 0x01,
+    MTRPhotonSmartMqttTransportSSLWithWSSFallback MTR_PROVISIONALLY_AVAILABLE = 0x02,
 } MTR_PROVISIONALLY_AVAILABLE;
 
 typedef NS_ENUM(uint8_t, MTRPhotonSmartSetupState) {

@@ -11314,6 +11314,7 @@ cluster PhotonSmart = 367524864 {
   enum MqttTransport : enum8 {
     kSSL = 0 [spec_name = "SSL"];
     kWSS = 1 [spec_name = "WSS"];
+    kSSLWithWSSFallback = 2;
   }
 
   enum SetupStateEnum : enum8 {
