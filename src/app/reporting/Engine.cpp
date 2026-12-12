@@ -36,6 +36,7 @@
 #include <lib/core/DataModelTypes.h>
 #include <lib/support/CodeUtils.h>
 #include <protocols/interaction_model/StatusCode.h>
+#include <system/SystemError.h>
 #include <app/reporting/PhotonReporting.h>
 
 #include <optional>
@@ -847,9 +848,14 @@ CHIP_ERROR Engine::BuildAndSendSingleReportData(ReadHandler * apReadHandler)
 
     ChipLogDetail(DataManagement, "<RE> Sending report (payload has %" PRIu32 " bytes)...", reportDataWriter.GetLengthWritten());
     err = SendReport(apReadHandler, std::move(bufHandle), hasMoreChunks);
-    if (err == CHIP_ERROR_MISSING_SECURE_SESSION || err == CHIP_ERROR_INCORRECT_STATE)
+    if (err == CHIP_ERROR_MISSING_SECURE_SESSION || err == CHIP_ERROR_INCORRECT_STATE
+#if CHIP_SYSTEM_CONFIG_USE_LWIP
+        || err == System::MapErrorLwIP(ERR_RTE)
+#endif // CHIP_SYSTEM_CONFIG_USE_LWIP
+    )
     {
-        // Photon: the subscriber's session ended (an INCORRECT_STATE from anywhere else logs its own cause).
+        // Photon: the subscriber's session ended (an INCORRECT_STATE from anywhere else logs its own cause),
+        // or this device's own link went down (ERR_RTE), which the disconnect itself reports.
         ChipLogProgress(DataManagement, "<RE> Error sending out report data with %" CHIP_ERROR_FORMAT "!", err.Format());
         ExitNow();
     }
