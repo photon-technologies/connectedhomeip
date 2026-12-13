@@ -63,9 +63,6 @@ source_set("android_chip_im_jni") {
     "CHIPICDClient-JNI.cpp",
     "CHIPInteractionClient-JNI.cpp",
     "CHIPInteractionClient-JNI.h",
-    "ReadTlv-JNI.cpp",
-    "ReadTlv.cpp",
-    "ReadTlv.h",
   ]
 
   defines = [ "USE_JAVA_TLV_ENCODE_DECODE" ]
@@ -298,7 +295,6 @@ kotlin_library("tlv") {
   ]
 
   kotlinc_flags = [
-    "-Xlint:deprecation",
     "-module-name",
     "com.matter.tlv",
   ]
@@ -314,8 +310,6 @@ kotlin_library("tlv_reader_test") {
   ]
 
   sources = [ "tests/matter/tlv/TlvReaderTest.kt" ]
-
-  kotlinc_flags = [ "-Xlint:deprecation" ]
 }
 
 kotlin_library("tlv_writer_test") {
@@ -328,8 +322,6 @@ kotlin_library("tlv_writer_test") {
   ]
 
   sources = [ "tests/matter/tlv/TlvWriterTest.kt" ]
-
-  kotlinc_flags = [ "-Xlint:deprecation" ]
 }
 
 kotlin_library("tlv_read_write_test") {
@@ -343,8 +335,6 @@ kotlin_library("tlv_read_write_test") {
   ]
 
   sources = [ "tests/matter/tlv/TlvReadWriteTest.kt" ]
-
-  kotlinc_flags = [ "-Xlint:deprecation" ]
 }
 
 kotlin_library("jsontlv") {
@@ -363,7 +353,6 @@ kotlin_library("jsontlv") {
   ]
 
   kotlinc_flags = [
-    "-Xlint:deprecation",
     "-module-name",
     "com.matter.matterjson",
   ]
@@ -381,8 +370,6 @@ kotlin_library("json_to_tlv_to_json_test") {
   ]
 
   sources = [ "tests/matter/jsontlv/JsonToTlvToJsonTest.kt" ]
-
-  kotlinc_flags = [ "-Xlint:deprecation" ]
 }
 
 kotlin_library("onboarding_payload") {
@@ -422,8 +409,6 @@ kotlin_library("onboardingpayload_manual_code_test") {
   ]
 
   sources = [ "tests/matter/onboardingpayload/ManualCodeTest.kt" ]
-
-  kotlinc_flags = [ "-Xlint:deprecation" ]
 }
 
 kotlin_library("onboardingpayload_qr_code_test") {
@@ -436,8 +421,6 @@ kotlin_library("onboardingpayload_qr_code_test") {
   ]
 
   sources = [ "tests/matter/onboardingpayload/QRCodeTest.kt" ]
-
-  kotlinc_flags = [ "-Xlint:deprecation" ]
 }
 
 kotlin_library("chipcluster") {
@@ -452,7 +435,6 @@ kotlin_library("chipcluster") {
   sources += eventstructs_sources
 
   kotlinc_flags = [
-    "-Xlint:deprecation",
     "-module-name",
     "com.matter.chipcluster",
   ]
@@ -472,8 +454,6 @@ kotlin_library("chipcluster_test") {
     "tests/chip/devicecontroller/cluster/ChipClusterEventStructTest.kt",
     "tests/chip/devicecontroller/cluster/ChipClusterStructTest.kt",
   ]
-
-  kotlinc_flags = [ "-Xlint:deprecation" ]
 }
 
 kotlin_library("kotlin_matter_controller") {
@@ -586,7 +566,6 @@ android_library("android_chip_im") {
     "src/chip/devicecontroller/model/NoInvokeResponseData.java",
     "src/chip/devicecontroller/model/NodeState.java",
     "src/chip/devicecontroller/model/Status.java",
-    "src/chip/devicecontroller/ReadTlvJni.java",
   ]
 
   if (matter_enable_tlv_decoder_api) {
