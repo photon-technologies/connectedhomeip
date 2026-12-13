@@ -417,10 +417,7 @@ template("kotlin_library") {
   # Building from sources - perform Kotlin compilation and JAR creation.
   if (!_is_prebuilt) {
     # Additional flags
-    _kotlinc_flags = [
-      "-Werror",
-      "-Xlint:all",
-    ]
+    _kotlinc_flags = [ "-Werror" ]
     if (defined(invoker.kotlinc_flags)) {
       _kotlinc_flags += invoker.kotlinc_flags
     }
@@ -575,10 +572,7 @@ template("kotlin_binary") {
   # Building from sources - perform Kotlin compilation and JAR creation.
   if (!_is_prebuilt) {
     # Additional flags
-    _kotlinc_flags = [
-      "-Werror",
-      "-Xlint:all",
-    ]
+    _kotlinc_flags = [ "-Werror" ]
     if (defined(invoker.kotlinc_flags)) {
       _kotlinc_flags += invoker.kotlinc_flags
     }
