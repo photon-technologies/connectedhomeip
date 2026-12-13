@@ -2337,10 +2337,16 @@ CHIP_ERROR CASESession::SetEffectiveTime()
         // fall back to Last Known Good Time.  Ultimately, the calling application's
         // validity policy will determine whether this is permissible.
         System::Clock::Seconds32 lastKnownGoodChipEpochTime;
-        ChipLogError(SecureChannel,
-                     "The device does not support GetClock_RealTimeMS() API: %" CHIP_ERROR_FORMAT
-                     ".  Falling back to Last Known Good UTC Time",
-                     err.Format());
+        if (err == CHIP_ERROR_REAL_TIME_NOT_SYNCED)
+        {
+            // Expected until the device first syncs its clock, for example while it is being commissioned.
+            ChipLogProgress(SecureChannel, "Real time not synced yet; using Last Known Good UTC Time");
+        }
+        else
+        {
+            ChipLogError(SecureChannel, "Real time unavailable: %" CHIP_ERROR_FORMAT ". Using Last Known Good UTC Time",
+                         err.Format());
+        }
         VerifyOrReturnError(mFabricsTable != nullptr, CHIP_ERROR_INCORRECT_STATE);
         err = mFabricsTable->GetLastKnownGoodChipEpochTime(lastKnownGoodChipEpochTime);
         if (err != CHIP_NO_ERROR)
