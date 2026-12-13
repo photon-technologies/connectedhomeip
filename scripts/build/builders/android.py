@@ -148,11 +148,77 @@ class AndroidBuilder(Builder):
                  runner,
                  board: AndroidBoard,
                  app: AndroidApp,
-                 profile: AndroidProfile = AndroidProfile.DEBUG):
+                 profile: AndroidProfile = AndroidProfile.DEBUG,
+                 optimize_size: bool = False):
         super(AndroidBuilder, self).__init__(root, runner)
         self.board = board
         self.app = app
         self.profile = profile
+        self.optimize_size = optimize_size
+
+    def _get_sdk_manager_paths(self):
+        """Get list of possible SDK manager paths for Android SDK compatibility."""
+        paths = []
+
+        # Allow environment variable override for testing purposes - check this first
+        test_sdk_manager = os.environ.get("TEST_ANDROID_SDK_MANAGER_PATH")
+        if test_sdk_manager:
+            paths.append(test_sdk_manager)
+
+        # Standard paths using ANDROID_HOME
+        android_home = os.environ.get("ANDROID_HOME", "")
+        if android_home:
+            paths.extend([
+                os.path.join(android_home, "cmdline-tools", "latest", "bin", "sdkmanager"),  # modern Android SDK
+                os.path.join(android_home, "cmdline-tools", "10.0", "bin", "sdkmanager"),    # specific version
+                os.path.join(android_home, "tools", "bin", "sdkmanager")                     # legacy Android SDK
+            ])
+
+        return paths
+
+    def _find_sdk_manager(self, for_purpose="validation"):
+        """Find a valid SDK manager executable from possible paths."""
+        sdk_manager_paths = self._get_sdk_manager_paths()
+
+        sdk_manager = None
+        checked_details = []
+        for path in sdk_manager_paths:
+            # In test environment, treat TEST_ANDROID_SDK_MANAGER_PATH as valid even if file doesn't exist
+            is_test_path = path == os.environ.get("TEST_ANDROID_SDK_MANAGER_PATH")
+
+            if is_test_path:
+                # Test environment - assume the path is valid
+                sdk_manager = path
+                checked_details.append(f"{path} (test environment - assumed valid)")
+                logging.info(f"Using SDK manager for {for_purpose} from test environment: {sdk_manager}")
+                break
+            else:
+                # Real environment - check actual file existence
+                exists = os.path.isfile(path)
+                executable = os.access(path, os.X_OK)
+                checked_details.append(f"{path} (exists: {exists}, executable: {executable})")
+                logging.debug(f"Checking SDK manager path for {for_purpose}: {path} - exists: {exists}, executable: {executable}")
+
+                if exists and executable:
+                    sdk_manager = path
+                    logging.info(f"Found SDK manager for {for_purpose} at: {sdk_manager}")
+                    break
+
+        return sdk_manager, checked_details
+
+    def _handle_sdk_license_acceptance(self):
+        """Handle SDK manager license acceptance with consistent behavior between dry-run and real execution."""
+
+        # Use the same logic for both dry-run and real execution
+        sdk_manager_for_licenses, checked_details = self._find_sdk_manager("license acceptance")
+
+        if sdk_manager_for_licenses:
+            self._Execute(
+                ["bash", "-c", "yes | %s --licenses >/dev/null" % sdk_manager_for_licenses],
+                title="Accepting NDK licenses using: %s" % sdk_manager_for_licenses,
+            )
+        else:
+            logging.warning("No SDK manager found for license acceptance - licenses may need to be accepted manually")
 
     def _get_sdk_manager_paths(self):
         """Get list of possible SDK manager paths for Android SDK compatibility."""
@@ -380,6 +446,8 @@ class AndroidBuilder(Builder):
     def gradlewBuildExampleAndroid(self):
 
         # Example compilation
+        optimize_flag = "-PoptimizeApkSize=true" if self.optimize_size else "-PoptimizeApkSize=false"
+
         if self.app.Modules():
             for module in self.app.Modules():
                 self._Execute(
@@ -392,6 +460,7 @@ class AndroidBuilder(Builder):
                         "-PmatterBuildSrcDir=%s" % self.output_dir,
                         "-PmatterSdkSourceBuild=false",
                         "-PbuildDir=%s/%s" % (self.output_dir, module),
+                        optimize_flag,
                         ":%s:assembleDebug" % module,
                     ],
                     title="Building Example %s, module %s" % (
@@ -408,6 +477,7 @@ class AndroidBuilder(Builder):
                     "-PmatterBuildSrcDir=%s" % self.output_dir,
                     "-PmatterSdkSourceBuild=false",
                     "-PbuildDir=%s" % self.output_dir,
+                    optimize_flag,
                     "assembleDebug",
                 ],
                 title="Building Example " + self.identifier,
@@ -448,6 +518,30 @@ class AndroidBuilder(Builder):
                 gn_args["chip_build_tests"] = True
             if self.profile != AndroidProfile.DEBUG:
                 gn_args["is_debug"] = False
+            if self.optimize_size:
+                gn_args["optimize_apk_size"] = True
+                gn_args["is_debug"] = False
+                gn_args["matter_enable_tracing_support"] = False
+                gn_args["use_static_libcxx"] = True
+
+                # TV Casting App size optimizations: point the build at
+                # the override directory containing slim source files
+                # (cluster-objects, TLV decoders, accessors, cluster
+                # servers) covering only the ~36 casting-relevant
+                # clusters.  The build system resolves well-known
+                # filenames inside this directory automatically.
+                # This must be passed as an explicit GN build arg
+                # because args.gni is evaluated inside default_args
+                # (before args.gn is applied), so the
+                # if (optimize_apk_size) conditional there cannot see
+                # the args.gn value.
+                if self.app == AndroidApp.TV_CASTING_APP:
+                    gn_args["chip_data_model_overrides_dir"] = (
+                        "//third_party/connectedhomeip/examples/"
+                        "tv-casting-app/tv-casting-common"
+                    )
+                    gn_args["chip_data_model_extra_logging"] = False
+                    gn_args["enable_rtti"] = False
             gn_args.update(self.app.AppGnArgs())
 
             args_str = ""
@@ -532,6 +626,9 @@ class AndroidBuilder(Builder):
                 title="Building JNI " + self.identifier,
             )
 
+            if (self.profile != AndroidProfile.DEBUG) or self.optimize_size:
+                self.stripSymbols()
+
             exampleName = self.app.ExampleName()
             if exampleName is None:
                 self.copyToSrcAndroid()
@@ -549,7 +646,12 @@ class AndroidBuilder(Builder):
                     self.root, "examples/", self.app.ExampleName(), "android/App/app/libs"
                 )
 
-                libs = ["libc++_shared.so", "libTvCastingApp.so"]
+                # When size-optimized with static libc++, libc++_shared.so is
+                # folded into libTvCastingApp.so and doesn't need to be shipped.
+                if self.optimize_size:
+                    libs = ["libTvCastingApp.so"]
+                else:
+                    libs = ["libc++_shared.so", "libTvCastingApp.so"]
 
                 jars = {
                     "AndroidPlatform.jar": "third_party/connectedhomeip/src/platform/android/AndroidPlatform.jar",
@@ -627,9 +729,6 @@ class AndroidBuilder(Builder):
 
                 self.copyToExampleApp(jnilibs_dir, libs_dir, libs, jars)
                 self.gradlewBuildExampleAndroid()
-
-            if (self.profile != AndroidProfile.DEBUG):
-                self.stripSymbols()
 
     def build_outputs(self):
         if self.board.IsIde():

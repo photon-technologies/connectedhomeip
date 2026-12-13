@@ -53,11 +53,7 @@ constexpr int kListenBacklogSize = 2;
 
 } // namespace
 
-TCPBase::~TCPBase()
-{
-    // Call Close to free the listening socket and close all active connections.
-    Close();
-}
+TCPBase::~TCPBase() = default;
 
 void TCPBase::CloseActiveConnections()
 {
@@ -328,7 +324,7 @@ CHIP_ERROR TCPBase::ProcessReceivedBuffer(Inet::TCPEndPoint * endPoint, const Pe
             return err;
         }
         uint32_t messageSize = LittleEndian::Get32(messageSizeBuf);
-        if (messageSize >= kMaxTCPMessageSize)
+        if (messageSize > kMaxTCPMessageSize)
         {
             // Message is too big for this node to process. Disconnect from peer.
             ChipLogError(Inet, "Received TCP message of length %" PRIu32 " exceeds limit.", messageSize);
@@ -347,8 +343,10 @@ CHIP_ERROR TCPBase::ProcessReceivedBuffer(Inet::TCPEndPoint * endPoint, const Pe
 
         if (messageSize == 0)
         {
-            // No payload but considered a valid message. Return success to keep the connection alive.
-            return CHIP_NO_ERROR;
+            // Zero-length messages are not valid Matter messages. Reject to
+            // prevent attackers from holding TCP connection slots indefinitely.
+            ChipLogError(Inet, "Received zero-length TCP message, closing connection.");
+            return CHIP_ERROR_INVALID_MESSAGE_LENGTH;
         }
 
         ReturnErrorOnFailure(ProcessSingleMessage(peerAddress, state, messageSize));
@@ -384,6 +382,8 @@ CHIP_ERROR TCPBase::ProcessSingleMessage(const PeerAddress & peerAddress, Active
         {
             return CHIP_ERROR_NO_MEMORY;
         }
+        // Read() checks only the source length, so check here that the buffer can hold the message.
+        VerifyOrReturnError(message->AvailableDataLength() >= messageSize, CHIP_ERROR_MESSAGE_TOO_LONG);
         CHIP_ERROR err = state->mReceived->Read(message->Start(), messageSize);
         state->mReceived.Consume(messageSize);
         ReturnErrorOnFailure(err);
