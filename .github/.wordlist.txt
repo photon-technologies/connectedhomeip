@@ -8,6 +8,7 @@
 21
 22
 AAAA
+AAB
 aarch
 abcdef
 abfb
@@ -154,6 +155,7 @@ blocklist
 blockquote
 bluetoothd
 bluez
+Bonjour
 BOOL
 booleans
 BooleanState
@@ -197,6 +199,7 @@ cbd
 CBOR
 Ccache
 ccf
+CCM
 CCMP
 CCS
 CCSTUDIO
@@ -204,6 +207,7 @@ CCXML
 CDEEDC
 CDVersionNumber
 ced
+centric
 cfg
 CFLAGS
 cgit
@@ -283,6 +287,8 @@ commissionables
 commissionee
 CommissioningFlow
 commondatastorage
+Compat
+compat
 CONF
 CONFIG
 ConfigDescription
@@ -387,10 +393,14 @@ delayedQueryActionTimeSec
 delayQuery
 deliverables
 demangle
+dep
+Depacketization
 deployable
 depottools
 deps
 der
+dereference
+dereferencing
 desc
 descheduled
 detokenization
@@ -416,6 +426,7 @@ DeviceTemperatureConfiguration
 DevKitC
 DevKitM
 devtype
+DEX
 df
 dfe
 DFILE
@@ -465,6 +476,7 @@ downcasting
 DownloadProtocolEnum
 Doxygen
 dpkg
+drawables
 dropdown
 dryrun
 DS
@@ -542,6 +554,7 @@ evk
 EVSE
 exceptfds
 ExchangeContext
+Excludable
 exe
 ExecStart
 executables
@@ -596,9 +609,11 @@ fullclean
 fuzzer
 fuzzers
 fuzztest
+fvisibility
 FW
 Fxx
 gbl
+gc
 gcloud
 GDB
 gdbgui
@@ -657,6 +672,7 @@ gzbf
 HaloaceticAcidsConcentrationMeasurement
 HandleCommand
 hardcoded
+hardcodes
 hardknott
 hardwarever
 HardwareVersion
@@ -692,8 +708,10 @@ ICA
 ICAC
 ICD
 ICDs
+ICF
 iCloud
 ICMP
+idempotency
 IDF
 IDL
 IDLs
@@ -726,6 +744,7 @@ ini
 init
 InitArgs
 inlined
+inlining
 InputLoop
 installDebug
 instantiation
@@ -733,6 +752,7 @@ integrations
 IntelliSense
 InteractionModelEngine
 InteractionModelVersion
+interop
 Interoperable
 introvideos
 InvokeCommandRequests
@@ -771,6 +791,8 @@ jpg
 jre
 js
 json
+jsoncpp
+jsontlv
 JTAG
 Jupyter
 jupyterlab
@@ -820,6 +842,7 @@ libglib
 libical
 libncurses
 libreadline
+libs
 libsdl
 libshell
 libssl
@@ -835,6 +858,7 @@ lightin
 LightingApp
 LightingColor
 LightingState
+linker's
 LinkSoftwareAndDocumentationPack
 lladdr
 LocalConfigDisabled
@@ -850,6 +874,7 @@ LPC
 LSP
 LTE
 LTS
+LTO
 LwIP
 LwIP's
 LZMA
@@ -922,6 +947,7 @@ middleware
 MIMXRT
 minApplicableSoftwareVersion
 Minicom
+minifyEnabled
 MinInterval
 MinIntervalFloorSeconds
 minLength
@@ -933,6 +959,7 @@ MLD
 mmevk
 moal
 Mobly
+Mockito
 ModeSelect
 modprobe
 Modustoolbox
@@ -955,6 +982,7 @@ Murata
 mutex
 mutexes
 mv
+mve
 MX
 mydir
 MyPASSWORD
@@ -999,6 +1027,7 @@ nrfconnect
 nrfdks
 nrfutil
 nrfxlib
+NSD
 NTAG
 NTP
 nullable
@@ -1012,7 +1041,9 @@ nwk
 NXP
 objcopy
 OccupancySensing
+OCMock
 OctetString
+ODR
 OECORE
 OID
 ol
@@ -1146,6 +1177,7 @@ ProductID
 ProductLabel
 ProductName
 ProductURL
+proguard
 proto
 protobuf
 protos
@@ -1215,6 +1247,9 @@ Realtek
 rebase
 recommand
 recommanded
+Reconnection
+reconnection
+reconnections
 recurse
 refrigeratoralarm
 regen
@@ -1246,6 +1281,8 @@ RGB
 riscv
 rloc
 rmw
+rnd
+Robolectric
 rodata
 Rollershade
 rootfs
@@ -1266,6 +1303,7 @@ RTL
 rtld
 RTOS
 RTT
+RTTI
 RTX
 runArgs
 runIf
@@ -1328,6 +1366,7 @@ showDocumentation
 showsdks
 shubhamdp
 SIGINT
+SIGSEGV
 SiLabs
 Silabs's
 SiliconLabs
@@ -1370,6 +1409,7 @@ StartScan
 startsWith
 StatusCode
 stderr
+stdlib
 stdout
 sterm
 stlink
@@ -1586,6 +1626,7 @@ vous
 VPN
 VSC
 VSCode
+vtable
 WaitNewInputEvent
 WakeOnLan
 WantedBy
@@ -1626,6 +1667,7 @@ xcd
 Xcode
 xcodebuild
 xcodeproj
+Xcode's
 xcworkspace
 xd
 xds
@@ -1676,3 +1718,4 @@ zigbeealliance
 zigbeethread
 zsdk
 TBR
+ZXing

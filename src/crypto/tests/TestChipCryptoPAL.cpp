@@ -994,6 +994,28 @@ TEST_F(TestChipCryptoPAL, TestHMAC_SHA256_RawKey)
     EXPECT_EQ(numOfTestsExecuted, numOfTestCases);
 }
 
+#if CHIP_CRYPTO_PSA
+// Regression test for a bug where HMAC_SHA256 returned CHIP_NO_ERROR even when the underlying PSA call failed.
+// Fault Injection: A key larger than PSA_MAX_KEY_BITS makes the PAL's internal psa_import_key() return
+// PSA_ERROR_NOT_SUPPORTED; the PAL must return a non-success CHIP_ERROR.
+TEST_F(TestChipCryptoPAL, TestHMAC_SHA256_RawKey_PsaFailurePropagates)
+{
+    constexpr size_t kOversizedKeyBytes = PSA_BITS_TO_BYTES(PSA_MAX_KEY_BITS) + 1;
+    chip::Platform::ScopedMemoryBuffer<uint8_t> oversizedKey;
+    oversizedKey.Alloc(kOversizedKeyBytes);
+    ASSERT_TRUE(oversizedKey);
+    memset(oversizedKey.Get(), 0, kOversizedKeyBytes);
+
+    const uint8_t msg[8]                          = {};
+    uint8_t mac[PSA_HASH_LENGTH(PSA_ALG_SHA_256)] = {};
+
+    TestHMAC_sha mHMAC;
+    CHIP_ERROR err = mHMAC.HMAC_SHA256(oversizedKey.Get(), kOversizedKeyBytes, msg, sizeof(msg), mac, sizeof(mac));
+
+    EXPECT_NE(err, CHIP_NO_ERROR);
+}
+#endif
+
 #if !(CHIP_CRYPTO_KEYSTORE_APP)
 TEST_F(TestChipCryptoPAL, TestHMAC_SHA256_KeyHandle)
 {
@@ -1345,6 +1367,28 @@ TEST_F(TestChipCryptoPAL, TestPBKDF2_SHA256_TestVectors)
     }
     EXPECT_GT(numOfTestsRan, 0);
 }
+
+#if CHIP_CRYPTO_PSA
+// Regression test for a bug where pbkdf2_sha256 returned CHIP_NO_ERROR even when the underlying PSA call failed.
+// Fault Injection: A password larger than PSA_MAX_KEY_BITS makes the PAL's internal psa_import_key() return
+// PSA_ERROR_NOT_SUPPORTED; the PAL must return a non-success CHIP_ERROR.
+TEST_F(TestChipCryptoPAL, TestPBKDF2_SHA256_PsaFailurePropagates)
+{
+    constexpr size_t kOversizedPassBytes = PSA_BITS_TO_BYTES(PSA_MAX_KEY_BITS) + 1;
+    chip::Platform::ScopedMemoryBuffer<uint8_t> oversizedPass;
+    oversizedPass.Alloc(kOversizedPassBytes);
+    ASSERT_TRUE(oversizedPass);
+    memset(oversizedPass.Get(), 0, kOversizedPassBytes);
+
+    const uint8_t salt[16] = {};
+    uint8_t outKey[32]     = {};
+
+    TestPBKDF2_sha256 pbkdf;
+    CHIP_ERROR err = pbkdf.pbkdf2_sha256(oversizedPass.Get(), kOversizedPassBytes, salt, sizeof(salt), 1, sizeof(outKey), outKey);
+
+    EXPECT_NE(err, CHIP_NO_ERROR);
+}
+#endif
 
 TEST_F(TestChipCryptoPAL, TestP256_Keygen)
 {
@@ -2522,6 +2566,89 @@ TEST_F(TestChipCryptoPAL, TestSerialNumber_x509Extraction)
         EXPECT_EQ(err, CHIP_NO_ERROR);
         EXPECT_TRUE(serialNumber.data_equal(testCase.mExpectedResult));
     }
+}
+
+TEST_F(TestChipCryptoPAL, TestStripDerIntegerSignByte)
+{
+    struct TestCase
+    {
+        std::vector<uint8_t> derInteger;
+        std::vector<uint8_t> expected;
+    };
+
+    // clang-format off
+    const TestCase testCases[] = {
+        // DER INTEGER content          Expected
+        { {},                           {} },
+        { { 0x00 },                     { 0x00 } },
+        { { 0x01 },                     { 0x01 } },
+        { { 0x7F, 0x11 },               { 0x7F, 0x11 } },
+        { { 0x00, 0x80 },               { 0x80 } },
+        { { 0x00, 0xD4, 0x23, 0xCE },   { 0xD4, 0x23, 0xCE } },
+        { { 0xFB },                     { 0xFB } },
+        { { 0x00, 0x7F },               { 0x00, 0x7F } },
+    };
+    // clang-format on
+
+    for (const auto & testCase : testCases)
+    {
+        uint8_t buf[kMaxCertificateSerialNumberLength] = { 0 };
+        MutableByteSpan out(buf);
+        EXPECT_EQ(StripDerIntegerSignByte(ByteSpan(testCase.derInteger.data(), testCase.derInteger.size()), out), CHIP_NO_ERROR);
+        EXPECT_TRUE(out.data_equal(ByteSpan(testCase.expected.data(), testCase.expected.size())));
+    }
+
+    // A 20-byte value with its high bit set has 21 content octets and fits a 20-byte buffer.
+    uint8_t padded[kMaxCertificateSerialNumberLength + 1] = { 0x00, 0x8E };
+    uint8_t buf[kMaxCertificateSerialNumberLength]        = { 0 };
+    MutableByteSpan out(buf);
+    EXPECT_EQ(StripDerIntegerSignByte(ByteSpan(padded), out), CHIP_NO_ERROR);
+    EXPECT_EQ(out.size(), kMaxCertificateSerialNumberLength);
+    EXPECT_EQ(out.data()[0], 0x8E);
+
+    // 21 content octets without a sign byte do not fit.
+    uint8_t unpadded[kMaxCertificateSerialNumberLength + 1] = { 0x7F };
+    MutableByteSpan small(buf);
+    EXPECT_EQ(StripDerIntegerSignByte(ByteSpan(unpadded), small), CHIP_ERROR_BUFFER_TOO_SMALL);
+}
+
+TEST_F(TestChipCryptoPAL, TestSerialNumber_x509ExtractionHighBitSet)
+{
+    HeapChecker heapChecker;
+
+    const uint8_t expectedSerial8Bytes[]  = { 0x8e, 0xa1, 0xb2, 0xc3, 0xd4, 0xe5, 0xf6, 0x07 };
+    const uint8_t expectedSerial20Bytes[] = { 0x8e, 0xa1, 0xb2, 0xc3, 0xd4, 0xe5, 0xf6, 0x07, 0x18, 0x29,
+                                              0x3a, 0x4b, 0x5c, 0x6d, 0x7e, 0x8f, 0x90, 0xa1, 0xb2, 0xc3 };
+
+    struct TestCase
+    {
+        ByteSpan cert;
+        ByteSpan expectedSerialNumber;
+    };
+
+    const TestCase testCases[] = {
+        { ByteSpan(kDacSerialHighBit8Bytes), ByteSpan(expectedSerial8Bytes) },
+        { ByteSpan(kDacSerialHighBit20Bytes), ByteSpan(expectedSerial20Bytes) },
+    };
+
+    for (const auto & testCase : testCases)
+    {
+        EXPECT_EQ(VerifyAttestationCertificateFormat(testCase.cert, AttestationCertType::kDAC), CHIP_NO_ERROR);
+
+        uint8_t serialNumberBuf[kMaxCertificateSerialNumberLength] = { 0 };
+        MutableByteSpan serialNumber(serialNumberBuf);
+        EXPECT_EQ(ExtractSerialNumberFromX509Cert(testCase.cert, serialNumber), CHIP_NO_ERROR);
+        EXPECT_TRUE(serialNumber.data_equal(testCase.expectedSerialNumber));
+    }
+}
+
+TEST_F(TestChipCryptoPAL, TestSerialNumber_x509ExtractionTooLong)
+{
+    HeapChecker heapChecker;
+
+    uint8_t serialNumberBuf[kMaxCertificateSerialNumberLength] = { 0 };
+    MutableByteSpan serialNumber(serialNumberBuf);
+    EXPECT_EQ(ExtractSerialNumberFromX509Cert(ByteSpan(kDacSerial21Bytes), serialNumber), CHIP_ERROR_BUFFER_TOO_SMALL);
 }
 
 TEST_F(TestChipCryptoPAL, TestSubject_x509Extraction)
