@@ -373,6 +373,13 @@ After changing a Photon cluster, regenerate and **commit the new untracked files
     delta-encoded. Keep that line. If a rebase target tracks the type, epoch events go out as
     `DeltaEpochTimestamp`: check that Device Ingest decodes them first.
   - Tests: the `TestEventLoggingClockSync` cases in `src/app/tests/TestEventLogging.cpp`.
+- **CASE clock log** (`src/protocols/secure_channel/CASESession.cpp`, `SetEffectiveTime`). When
+  `GetClock_RealTimeMS()` fails, CASE falls back to Last Known Good Time, which the spec requires. Upstream
+  logs every failure as an ERROR saying the device "does not support" the API. On ESP32 the failure is
+  `CHIP_ERROR_REAL_TIME_NOT_SYNCED` until SNTP first syncs, so every BLE commissioning logged it. The fork logs
+  `CHIP_ERROR_REAL_TIME_NOT_SYNCED` at progress level ("Real time not synced yet") and keeps any other error at
+  ERROR ("Real time unavailable"). "Failed to retrieve Last Known Good UTC Time" stays an ERROR. Generic: a
+  candidate for an upstream PR.
 
 ---
 
