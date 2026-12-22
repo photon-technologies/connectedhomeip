@@ -32,27 +32,27 @@
       <description>FreezerPreviousTemperature</description>
       <optionalConform />
     </attribute>
-    <attribute side="server" code="0x0004" name="SuperCoolTime" define="SUPER_COOL_TIME" type="int32u" default="21600" writable="true">
+    <attribute side="server" code="0x0004" name="SuperCoolTime" define="SUPER_COOL_TIME" type="int32u" default="21600" min="360" max="259200" writable="true">
       <description>SuperCoolTime</description>
       <optionalConform />
     </attribute>
-    <attribute side="server" code="0x0005" name="SuperFreezeTime" define="SUPER_FREEZE_TIME" type="int32u" default="93600" writable="true">
+    <attribute side="server" code="0x0005" name="SuperFreezeTime" define="SUPER_FREEZE_TIME" type="int32u" default="93600" min="360" max="259200" writable="true">
       <description>SuperFreezeTime</description>
       <optionalConform />
     </attribute>
-    <attribute side="server" code="0x0006" name="AlarmTime" define="ALARM_TIME" type="int32u" default="60" writable="true">
+    <attribute side="server" code="0x0006" name="AlarmTime" define="ALARM_TIME" type="int32u" default="60" min="5" max="300" writable="true">
       <description>AlarmTime</description>
       <optionalConform />
     </attribute>
-    <attribute side="server" code="0x0007" name="ResetTimeout" define="RESET_TIMEOUT" type="int32u" default="10" writable="true">
+    <attribute side="server" code="0x0007" name="ResetTimeout" define="RESET_TIMEOUT" type="int32u" default="10" min="1" max="15" writable="true">
       <description>ResetTimeout</description>
       <optionalConform />
     </attribute>
-    <attribute side="server" code="0x0008" name="DisplayActiveTime" define="DISPLAY_ACTIVE_TIME" type="int32u" default="60" writable="true">
+    <attribute side="server" code="0x0008" name="DisplayActiveTime" define="DISPLAY_ACTIVE_TIME" type="int32u" default="60" min="10" max="300" writable="true">
       <description>DisplayActiveTime</description>
       <optionalConform />
     </attribute>
-    <attribute side="server" code="0x0009" name="DisplayErrorTime" define="DISPLAY_ERROR_TIME" type="int32u" default="5" writable="true">
+    <attribute side="server" code="0x0009" name="DisplayErrorTime" define="DISPLAY_ERROR_TIME" type="int32u" default="5" min="2" max="300" writable="true">
       <description>DisplayErrorTime</description>
       <optionalConform />
     </attribute>
@@ -65,17 +65,17 @@
       <optionalConform />
     </attribute>
 
-    <attribute side="server" code="0x000C" name="FridgeErrorMargin" define="FRIDGE_ERROR_MARGIN" type="temperature" default="1500" writable="true">
+    <attribute side="server" code="0x000C" name="FridgeErrorMargin" define="FRIDGE_ERROR_MARGIN" type="temperature" default="1500" min="100" max="5000" writable="true">
       <description>FridgeErrorMargin</description>
       <optionalConform />
     </attribute>
 
-    <attribute side="server" code="0x000D" name="FreezerErrorMargin" define="FREEZER_ERROR_MARGIN" type="temperature" default="1500" writable="true">
+    <attribute side="server" code="0x000D" name="FreezerErrorMargin" define="FREEZER_ERROR_MARGIN" type="temperature" default="1500" min="100" max="5000" writable="true">
       <description>FreezerErrorMargin</description>
       <optionalConform />
     </attribute>
 
-    <attribute side="server" code="0x000E" name="TemperatureErrorTime" define="TEMPERATURE_ERROR_TIME" type="int32u" default="3600" writable="true">
+    <attribute side="server" code="0x000E" name="TemperatureErrorTime" define="TEMPERATURE_ERROR_TIME" type="int32u" default="3600" min="300" max="36000" writable="true">
       <description>TemperatureErrorTime</description>
       <optionalConform />
     </attribute>
