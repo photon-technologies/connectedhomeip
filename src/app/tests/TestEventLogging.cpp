@@ -24,6 +24,7 @@
 #include <app/InteractionModelEngine.h>
 #include <app/MessageDef/EventDataIB.h>
 #include <app/MessageDef/EventReportIB.h>
+#include <app/reporting/PhotonReporting.h>
 #include <app/tests/AppTestContext.h>
 #include <data-model-providers/codegen/Instance.h>
 #include <lib/core/CHIPCore.h>
@@ -498,6 +499,65 @@ TEST_F(TestEventLoggingClockSync, SystemEventKeepsSystemTimestampWhileClockIsNot
     ASSERT_EQ(FetchEventTimes(logMgmt, chip::Span<ReportedEventTime>(eventTimes)), 1u);
     EXPECT_TRUE(eventTimes[0].mTimestamp.IsSystem());
     EXPECT_EQ(eventTimes[0].mTimestamp.mValue, 1500u);
+}
+
+// Photon: the hooks that feed cloud reporting.
+size_t gAttributeHookCalls = 0;
+size_t gEventHookCalls     = 0;
+chip::app::AttributePathParams gHookAttributePath;
+chip::app::ConcreteEventPath gHookEventPath;
+chip::EventNumber gHookEventNumber = 0;
+
+class TestPhotonReporting : public TestEventLogging
+{
+public:
+    void SetUp() override
+    {
+        TestEventLogging::SetUp();
+        gAttributeHookCalls = 0;
+        gEventHookCalls     = 0;
+        chip::app::PhotonReporting::Hooks hooks;
+        hooks.attributeChanged = [](const chip::app::AttributePathParams & path) {
+            gAttributeHookCalls++;
+            gHookAttributePath = path;
+        };
+        hooks.eventLogged = [](const chip::app::ConcreteEventPath & path, chip::FabricIndex, chip::app::PriorityLevel,
+                               chip::EventNumber eventNumber, const chip::app::Timestamp &) {
+            gEventHookCalls++;
+            gHookEventPath   = path;
+            gHookEventNumber = eventNumber;
+        };
+        chip::app::PhotonReporting::SetHooks(hooks);
+    }
+
+    void TearDown() override
+    {
+        chip::app::PhotonReporting::SetHooks({});
+        TestEventLogging::TearDown();
+    }
+};
+
+TEST_F(TestPhotonReporting, AttributeChangeReachesHookOnce)
+{
+    // The way every cluster reports a change in 1.6: the data model provider's listener.
+    chip::app::DataModel::AttributeChangeListener & listener = chip::app::InteractionModelEngine::GetInstance()->GetReportingEngine();
+    const chip::app::ConcreteAttributePath path(kTestEndpointId1, kLivenessClusterId, 7);
+
+    listener.OnAttributeChanged(path, chip::app::DataModel::AttributeChangeType::kReportable);
+    EXPECT_EQ(gAttributeHookCalls, 1u);
+    EXPECT_EQ(gHookAttributePath.mEndpointId, path.mEndpointId);
+    EXPECT_EQ(gHookAttributePath.mClusterId, path.mClusterId);
+    EXPECT_EQ(gHookAttributePath.mAttributeId, path.mAttributeId);
+}
+
+TEST_F(TestPhotonReporting, EventReachesHookOnce)
+{
+    chip::app::EventManagement & logMgmt = chip::app::EventManagement::GetInstance();
+    LogLivenessEvent(logMgmt);
+    EXPECT_EQ(gEventHookCalls, 1u);
+    EXPECT_EQ(gHookEventPath.mClusterId, kLivenessClusterId);
+    EXPECT_EQ(gHookEventPath.mEventId, kLivenessChangeEvent);
+    EXPECT_EQ(gHookEventNumber, logMgmt.GetLastEventNumber());
 }
 
 } // namespace
