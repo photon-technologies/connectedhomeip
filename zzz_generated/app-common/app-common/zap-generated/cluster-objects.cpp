@@ -255,6 +255,22 @@
 #include <clusters/FormaldehydeConcentrationMeasurement/Commands.ipp>
 #include <clusters/FormaldehydeConcentrationMeasurement/Events.ipp>
 #include <clusters/FormaldehydeConcentrationMeasurement/Structs.ipp>
+#include <clusters/FreshMideaController/Attributes.ipp>
+#include <clusters/FreshMideaController/Commands.ipp>
+#include <clusters/FreshMideaController/Events.ipp>
+#include <clusters/FreshMideaController/Structs.ipp>
+#include <clusters/FreshRefrigeratorController/Attributes.ipp>
+#include <clusters/FreshRefrigeratorController/Commands.ipp>
+#include <clusters/FreshRefrigeratorController/Events.ipp>
+#include <clusters/FreshRefrigeratorController/Structs.ipp>
+#include <clusters/FreshRefrigeratorErrorsAlarm/Attributes.ipp>
+#include <clusters/FreshRefrigeratorErrorsAlarm/Commands.ipp>
+#include <clusters/FreshRefrigeratorErrorsAlarm/Events.ipp>
+#include <clusters/FreshRefrigeratorErrorsAlarm/Structs.ipp>
+#include <clusters/FreshWaterHeaterController/Attributes.ipp>
+#include <clusters/FreshWaterHeaterController/Commands.ipp>
+#include <clusters/FreshWaterHeaterController/Events.ipp>
+#include <clusters/FreshWaterHeaterController/Structs.ipp>
 #include <clusters/GeneralCommissioning/Attributes.ipp>
 #include <clusters/GeneralCommissioning/Commands.ipp>
 #include <clusters/GeneralCommissioning/Events.ipp>
@@ -407,6 +423,14 @@
 #include <clusters/OzoneConcentrationMeasurement/Commands.ipp>
 #include <clusters/OzoneConcentrationMeasurement/Events.ipp>
 #include <clusters/OzoneConcentrationMeasurement/Structs.ipp>
+#include <clusters/PhotonSmart/Attributes.ipp>
+#include <clusters/PhotonSmart/Commands.ipp>
+#include <clusters/PhotonSmart/Events.ipp>
+#include <clusters/PhotonSmart/Structs.ipp>
+#include <clusters/PhotonTime/Attributes.ipp>
+#include <clusters/PhotonTime/Commands.ipp>
+#include <clusters/PhotonTime/Events.ipp>
+#include <clusters/PhotonTime/Structs.ipp>
 #include <clusters/Pm10ConcentrationMeasurement/Attributes.ipp>
 #include <clusters/Pm10ConcentrationMeasurement/Commands.ipp>
 #include <clusters/Pm10ConcentrationMeasurement/Events.ipp>
@@ -1570,6 +1594,41 @@ bool CommandIsFabricScoped(ClusterId aCluster, CommandId aCommand)
             return true;
         case Clusters::TlsClientManagement::Commands::RemoveEndpoint::Id:
             return true;
+        default:
+            return false;
+        }
+    }
+    case Clusters::PhotonSmart::Id: {
+        switch (aCommand)
+        {
+        default:
+            return false;
+        }
+    }
+    case Clusters::FreshRefrigeratorErrorsAlarm::Id: {
+        switch (aCommand)
+        {
+        default:
+            return false;
+        }
+    }
+    case Clusters::FreshMideaController::Id: {
+        switch (aCommand)
+        {
+        default:
+            return false;
+        }
+    }
+    case Clusters::FreshWaterHeaterController::Id: {
+        switch (aCommand)
+        {
+        default:
+            return false;
+        }
+    }
+    case Clusters::PhotonTime::Id: {
+        switch (aCommand)
+        {
         default:
             return false;
         }

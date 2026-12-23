@@ -1,0 +1,67 @@
+// DO NOT EDIT MANUALLY - Generated file
+//
+// Cluster metadata information for cluster FreshRefrigeratorErrorsAlarm (cluster code: 367524866/0x15E7FC02)
+// based on src/controller/data_model/controller-clusters.matter
+#pragma once
+
+#include <app/data-model-provider/MetadataTypes.h>
+#include <array>
+#include <lib/core/DataModelTypes.h>
+
+#include <cstdint>
+
+#include <clusters/FreshRefrigeratorErrorsAlarm/Ids.h>
+
+namespace chip {
+namespace app {
+namespace Clusters {
+namespace FreshRefrigeratorErrorsAlarm {
+
+inline constexpr uint32_t kRevision = 1;
+
+namespace Attributes {
+
+namespace Mask {
+inline constexpr DataModel::AttributeEntry kMetadataEntry(Mask::Id, BitFlags<DataModel::AttributeQualityFlags>(),
+                                                          Access::Privilege::kView, std::nullopt);
+} // namespace Mask
+namespace Latch {
+inline constexpr DataModel::AttributeEntry kMetadataEntry(Latch::Id, BitFlags<DataModel::AttributeQualityFlags>(),
+                                                          Access::Privilege::kView, std::nullopt);
+} // namespace Latch
+namespace State {
+inline constexpr DataModel::AttributeEntry kMetadataEntry(State::Id, BitFlags<DataModel::AttributeQualityFlags>(),
+                                                          Access::Privilege::kView, std::nullopt);
+} // namespace State
+namespace Supported {
+inline constexpr DataModel::AttributeEntry kMetadataEntry(Supported::Id, BitFlags<DataModel::AttributeQualityFlags>(),
+                                                          Access::Privilege::kView, std::nullopt);
+} // namespace Supported
+constexpr std::array<DataModel::AttributeEntry, 3> kMandatoryMetadata = {
+    Mask::kMetadataEntry,
+    State::kMetadataEntry,
+    Supported::kMetadataEntry,
+
+};
+
+} // namespace Attributes
+
+namespace Commands {
+
+namespace Reset {
+inline constexpr DataModel::AcceptedCommandEntry kMetadataEntry(Reset::Id, BitFlags<DataModel::CommandQualityFlags>(),
+                                                                Access::Privilege::kOperate);
+} // namespace Reset
+
+} // namespace Commands
+
+namespace Events {
+namespace Notify {
+inline constexpr DataModel::EventEntry kMetadataEntry{ Access::Privilege::kView };
+} // namespace Notify
+
+} // namespace Events
+} // namespace FreshRefrigeratorErrorsAlarm
+} // namespace Clusters
+} // namespace app
+} // namespace chip

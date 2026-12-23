@@ -1460,6 +1460,60 @@ static BOOL CommandNeedsTimedInvokeInCommodityMeteringCluster(AttributeId aAttri
     }
     }
 }
+static BOOL CommandNeedsTimedInvokeInPhotonSmartCluster(AttributeId aAttributeId)
+{
+    using namespace Clusters::PhotonSmart;
+    switch (aAttributeId) {
+    default: {
+        return NO;
+    }
+    }
+}
+static BOOL CommandNeedsTimedInvokeInFreshRefrigeratorErrorsAlarmCluster(AttributeId aAttributeId)
+{
+    using namespace Clusters::FreshRefrigeratorErrorsAlarm;
+    switch (aAttributeId) {
+    default: {
+        return NO;
+    }
+    }
+}
+static BOOL CommandNeedsTimedInvokeInFreshRefrigeratorControllerCluster(AttributeId aAttributeId)
+{
+    using namespace Clusters::FreshRefrigeratorController;
+    switch (aAttributeId) {
+    default: {
+        return NO;
+    }
+    }
+}
+static BOOL CommandNeedsTimedInvokeInFreshMideaControllerCluster(AttributeId aAttributeId)
+{
+    using namespace Clusters::FreshMideaController;
+    switch (aAttributeId) {
+    default: {
+        return NO;
+    }
+    }
+}
+static BOOL CommandNeedsTimedInvokeInFreshWaterHeaterControllerCluster(AttributeId aAttributeId)
+{
+    using namespace Clusters::FreshWaterHeaterController;
+    switch (aAttributeId) {
+    default: {
+        return NO;
+    }
+    }
+}
+static BOOL CommandNeedsTimedInvokeInPhotonTimeCluster(AttributeId aAttributeId)
+{
+    using namespace Clusters::PhotonTime;
+    switch (aAttributeId) {
+    default: {
+        return NO;
+    }
+    }
+}
 static BOOL CommandNeedsTimedInvokeInUnitTestingCluster(AttributeId aAttributeId)
 {
     using namespace Clusters::UnitTesting;
@@ -1931,6 +1985,24 @@ BOOL MTRCommandNeedsTimedInvoke(NSNumber * _Nonnull aClusterID, NSNumber * _Nonn
     }
     case Clusters::CommodityMetering::Id: {
         return CommandNeedsTimedInvokeInCommodityMeteringCluster(commandID);
+    }
+    case Clusters::PhotonSmart::Id: {
+        return CommandNeedsTimedInvokeInPhotonSmartCluster(commandID);
+    }
+    case Clusters::FreshRefrigeratorErrorsAlarm::Id: {
+        return CommandNeedsTimedInvokeInFreshRefrigeratorErrorsAlarmCluster(commandID);
+    }
+    case Clusters::FreshRefrigeratorController::Id: {
+        return CommandNeedsTimedInvokeInFreshRefrigeratorControllerCluster(commandID);
+    }
+    case Clusters::FreshMideaController::Id: {
+        return CommandNeedsTimedInvokeInFreshMideaControllerCluster(commandID);
+    }
+    case Clusters::FreshWaterHeaterController::Id: {
+        return CommandNeedsTimedInvokeInFreshWaterHeaterControllerCluster(commandID);
+    }
+    case Clusters::PhotonTime::Id: {
+        return CommandNeedsTimedInvokeInPhotonTimeCluster(commandID);
     }
     case Clusters::UnitTesting::Id: {
         return CommandNeedsTimedInvokeInUnitTestingCluster(commandID);

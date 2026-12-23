@@ -22922,6 +22922,531 @@ public class ClusterInfoMapping {
     }
   }
 
+  public static class DelegatedPhotonSmartClusterMqttConfigAttributeCallback implements ChipClusters.PhotonSmartCluster.MqttConfigAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(ChipStructs.PhotonSmartClusterPhotonMQTTStruct value) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("value", "ChipStructs.PhotonSmartClusterPhotonMQTTStruct");
+      responseValues.put(commandResponseInfo, value);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedPhotonSmartClusterInsightsParamsAttributeCallback implements ChipClusters.PhotonSmartCluster.InsightsParamsAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(ChipStructs.PhotonSmartClusterPhotonInsightsParamsStruct value) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("value", "ChipStructs.PhotonSmartClusterPhotonInsightsParamsStruct");
+      responseValues.put(commandResponseInfo, value);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedPhotonSmartClusterGeneratedCommandListAttributeCallback implements ChipClusters.PhotonSmartCluster.GeneratedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedPhotonSmartClusterAcceptedCommandListAttributeCallback implements ChipClusters.PhotonSmartCluster.AcceptedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedPhotonSmartClusterAttributeListAttributeCallback implements ChipClusters.PhotonSmartCluster.AttributeListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshRefrigeratorErrorsAlarmClusterGeneratedCommandListAttributeCallback implements ChipClusters.FreshRefrigeratorErrorsAlarmCluster.GeneratedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshRefrigeratorErrorsAlarmClusterAcceptedCommandListAttributeCallback implements ChipClusters.FreshRefrigeratorErrorsAlarmCluster.AcceptedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshRefrigeratorErrorsAlarmClusterAttributeListAttributeCallback implements ChipClusters.FreshRefrigeratorErrorsAlarmCluster.AttributeListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshRefrigeratorControllerClusterGeneratedCommandListAttributeCallback implements ChipClusters.FreshRefrigeratorControllerCluster.GeneratedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshRefrigeratorControllerClusterAcceptedCommandListAttributeCallback implements ChipClusters.FreshRefrigeratorControllerCluster.AcceptedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshRefrigeratorControllerClusterAttributeListAttributeCallback implements ChipClusters.FreshRefrigeratorControllerCluster.AttributeListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshMideaControllerClusterGeneratedCommandListAttributeCallback implements ChipClusters.FreshMideaControllerCluster.GeneratedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshMideaControllerClusterAcceptedCommandListAttributeCallback implements ChipClusters.FreshMideaControllerCluster.AcceptedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshMideaControllerClusterAttributeListAttributeCallback implements ChipClusters.FreshMideaControllerCluster.AttributeListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshWaterHeaterControllerClusterDefaultBoostModeSetpointAttributeCallback implements ChipClusters.FreshWaterHeaterControllerCluster.DefaultBoostModeSetpointAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(ChipStructs.FreshWaterHeaterControllerClusterWaterHeaterBoostInfoStruct value) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("value", "ChipStructs.FreshWaterHeaterControllerClusterWaterHeaterBoostInfoStruct");
+      responseValues.put(commandResponseInfo, value);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshWaterHeaterControllerClusterDiagnosticsConfirmTimeListAttributeCallback implements ChipClusters.FreshWaterHeaterControllerCluster.DiagnosticsConfirmTimeListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshWaterHeaterControllerClusterDiagnosticsRehabTimeListAttributeCallback implements ChipClusters.FreshWaterHeaterControllerCluster.DiagnosticsRehabTimeListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshWaterHeaterControllerClusterCurrentBoostModeSetpointAttributeCallback implements ChipClusters.FreshWaterHeaterControllerCluster.CurrentBoostModeSetpointAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(@Nullable ChipStructs.FreshWaterHeaterControllerClusterWaterHeaterBoostInfoStruct value) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("value", "ChipStructs.FreshWaterHeaterControllerClusterWaterHeaterBoostInfoStruct");
+      responseValues.put(commandResponseInfo, value);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshWaterHeaterControllerClusterGeneratedCommandListAttributeCallback implements ChipClusters.FreshWaterHeaterControllerCluster.GeneratedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshWaterHeaterControllerClusterAcceptedCommandListAttributeCallback implements ChipClusters.FreshWaterHeaterControllerCluster.AcceptedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedFreshWaterHeaterControllerClusterAttributeListAttributeCallback implements ChipClusters.FreshWaterHeaterControllerCluster.AttributeListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedPhotonTimeClusterZoneNameAttributeCallback implements ChipClusters.PhotonTimeCluster.ZoneNameAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(@Nullable String value) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("value", "String");
+      responseValues.put(commandResponseInfo, value);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedPhotonTimeClusterGeneratedCommandListAttributeCallback implements ChipClusters.PhotonTimeCluster.GeneratedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedPhotonTimeClusterAcceptedCommandListAttributeCallback implements ChipClusters.PhotonTimeCluster.AcceptedCommandListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
+  public static class DelegatedPhotonTimeClusterAttributeListAttributeCallback implements ChipClusters.PhotonTimeCluster.AttributeListAttributeCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(List<Long> valueList) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+      CommandResponseInfo commandResponseInfo = new CommandResponseInfo("valueList", "List<Long>");
+      responseValues.put(commandResponseInfo, valueList);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception ex) {
+      callback.onFailure(ex);
+    }
+  }
+
 
   public static class DelegatedUnitTestingClusterTestSpecificResponseCallback implements ChipClusters.UnitTestingCluster.TestSpecificResponseCallback, DelegatedClusterCallback {
     private ClusterCommandCallback callback;
@@ -25087,6 +25612,30 @@ public class ClusterInfoMapping {
       (ptr, endpointId) -> new ChipClusters.CommodityMeteringCluster(ptr, endpointId), new HashMap<>());
     clusterMap.put("commodityMetering", commodityMeteringClusterInfo);
 
+    ClusterInfo photonSmartClusterInfo = new ClusterInfo(
+      (ptr, endpointId) -> new ChipClusters.PhotonSmartCluster(ptr, endpointId), new HashMap<>());
+    clusterMap.put("photonSmart", photonSmartClusterInfo);
+
+    ClusterInfo freshRefrigeratorErrorsAlarmClusterInfo = new ClusterInfo(
+      (ptr, endpointId) -> new ChipClusters.FreshRefrigeratorErrorsAlarmCluster(ptr, endpointId), new HashMap<>());
+    clusterMap.put("freshRefrigeratorErrorsAlarm", freshRefrigeratorErrorsAlarmClusterInfo);
+
+    ClusterInfo freshRefrigeratorControllerClusterInfo = new ClusterInfo(
+      (ptr, endpointId) -> new ChipClusters.FreshRefrigeratorControllerCluster(ptr, endpointId), new HashMap<>());
+    clusterMap.put("freshRefrigeratorController", freshRefrigeratorControllerClusterInfo);
+
+    ClusterInfo freshMideaControllerClusterInfo = new ClusterInfo(
+      (ptr, endpointId) -> new ChipClusters.FreshMideaControllerCluster(ptr, endpointId), new HashMap<>());
+    clusterMap.put("freshMideaController", freshMideaControllerClusterInfo);
+
+    ClusterInfo freshWaterHeaterControllerClusterInfo = new ClusterInfo(
+      (ptr, endpointId) -> new ChipClusters.FreshWaterHeaterControllerCluster(ptr, endpointId), new HashMap<>());
+    clusterMap.put("freshWaterHeaterController", freshWaterHeaterControllerClusterInfo);
+
+    ClusterInfo photonTimeClusterInfo = new ClusterInfo(
+      (ptr, endpointId) -> new ChipClusters.PhotonTimeCluster(ptr, endpointId), new HashMap<>());
+    clusterMap.put("photonTime", photonTimeClusterInfo);
+
     ClusterInfo unitTestingClusterInfo = new ClusterInfo(
       (ptr, endpointId) -> new ChipClusters.UnitTestingCluster(ptr, endpointId), new HashMap<>());
     clusterMap.put("unitTesting", unitTestingClusterInfo);
@@ -25253,6 +25802,12 @@ public class ClusterInfoMapping {
     destination.get("tlsClientManagement").combineCommands(source.get("tlsClientManagement"));
     destination.get("meterIdentification").combineCommands(source.get("meterIdentification"));
     destination.get("commodityMetering").combineCommands(source.get("commodityMetering"));
+    destination.get("photonSmart").combineCommands(source.get("photonSmart"));
+    destination.get("freshRefrigeratorErrorsAlarm").combineCommands(source.get("freshRefrigeratorErrorsAlarm"));
+    destination.get("freshRefrigeratorController").combineCommands(source.get("freshRefrigeratorController"));
+    destination.get("freshMideaController").combineCommands(source.get("freshMideaController"));
+    destination.get("freshWaterHeaterController").combineCommands(source.get("freshWaterHeaterController"));
+    destination.get("photonTime").combineCommands(source.get("photonTime"));
     destination.get("unitTesting").combineCommands(source.get("unitTesting"));
     destination.get("faultInjection").combineCommands(source.get("faultInjection"));
     destination.get("sampleMei").combineCommands(source.get("sampleMei"));
@@ -34289,6 +34844,220 @@ public class ClusterInfoMapping {
     Map<String, InteractionInfo> commodityMeteringClusterInteractionInfoMap = new LinkedHashMap<>();
 
     commandMap.put("commodityMetering", commodityMeteringClusterInteractionInfoMap);
+
+    Map<String, InteractionInfo> photonSmartClusterInteractionInfoMap = new LinkedHashMap<>();
+
+    Map<String, CommandParameterInfo> photonSmartrebootCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    CommandParameterInfo photonSmartrebootrebootAfterCommandParameterInfo = new CommandParameterInfo("rebootAfter", Integer.class, Integer.class);
+    photonSmartrebootCommandParams.put("rebootAfter",photonSmartrebootrebootAfterCommandParameterInfo);
+    InteractionInfo photonSmartrebootInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.PhotonSmartCluster) cluster)
+        .reboot((DefaultClusterCallback) callback
+        , (Integer)
+        commandArguments.get("rebootAfter")
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        photonSmartrebootCommandParams
+    );
+    photonSmartClusterInteractionInfoMap.put("reboot", photonSmartrebootInteractionInfo);
+
+    Map<String, CommandParameterInfo> photonSmartfactoryResetCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    CommandParameterInfo photonSmartfactoryResetresetAfterCommandParameterInfo = new CommandParameterInfo("resetAfter", Integer.class, Integer.class);
+    photonSmartfactoryResetCommandParams.put("resetAfter",photonSmartfactoryResetresetAfterCommandParameterInfo);
+    InteractionInfo photonSmartfactoryResetInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.PhotonSmartCluster) cluster)
+        .factoryReset((DefaultClusterCallback) callback
+        , (Integer)
+        commandArguments.get("resetAfter")
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        photonSmartfactoryResetCommandParams
+    );
+    photonSmartClusterInteractionInfoMap.put("factoryReset", photonSmartfactoryResetInteractionInfo);
+
+    Map<String, CommandParameterInfo> photonSmartsetMqttConfigCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    InteractionInfo photonSmartsetMqttConfigInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.PhotonSmartCluster) cluster)
+        .setMqttConfig((DefaultClusterCallback) callback
+        , (ChipStructs.PhotonSmartClusterPhotonMQTTStruct)
+        commandArguments.get("config")
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        photonSmartsetMqttConfigCommandParams
+    );
+    photonSmartClusterInteractionInfoMap.put("setMqttConfig", photonSmartsetMqttConfigInteractionInfo);
+
+    Map<String, CommandParameterInfo> photonSmartsetInsightsParamsCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    InteractionInfo photonSmartsetInsightsParamsInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.PhotonSmartCluster) cluster)
+        .setInsightsParams((DefaultClusterCallback) callback
+        , (ChipStructs.PhotonSmartClusterPhotonInsightsParamsStruct)
+        commandArguments.get("params")
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        photonSmartsetInsightsParamsCommandParams
+    );
+    photonSmartClusterInteractionInfoMap.put("setInsightsParams", photonSmartsetInsightsParamsInteractionInfo);
+
+    commandMap.put("photonSmart", photonSmartClusterInteractionInfoMap);
+
+    Map<String, InteractionInfo> freshRefrigeratorErrorsAlarmClusterInteractionInfoMap = new LinkedHashMap<>();
+
+    Map<String, CommandParameterInfo> freshRefrigeratorErrorsAlarmresetCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    CommandParameterInfo freshRefrigeratorErrorsAlarmresetalarmsCommandParameterInfo = new CommandParameterInfo("alarms", Long.class, Long.class);
+    freshRefrigeratorErrorsAlarmresetCommandParams.put("alarms",freshRefrigeratorErrorsAlarmresetalarmsCommandParameterInfo);
+    InteractionInfo freshRefrigeratorErrorsAlarmresetInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.FreshRefrigeratorErrorsAlarmCluster) cluster)
+        .reset((DefaultClusterCallback) callback
+        , (Long)
+        commandArguments.get("alarms")
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        freshRefrigeratorErrorsAlarmresetCommandParams
+    );
+    freshRefrigeratorErrorsAlarmClusterInteractionInfoMap.put("reset", freshRefrigeratorErrorsAlarmresetInteractionInfo);
+
+    commandMap.put("freshRefrigeratorErrorsAlarm", freshRefrigeratorErrorsAlarmClusterInteractionInfoMap);
+
+    Map<String, InteractionInfo> freshRefrigeratorControllerClusterInteractionInfoMap = new LinkedHashMap<>();
+
+    commandMap.put("freshRefrigeratorController", freshRefrigeratorControllerClusterInteractionInfoMap);
+
+    Map<String, InteractionInfo> freshMideaControllerClusterInteractionInfoMap = new LinkedHashMap<>();
+
+    Map<String, CommandParameterInfo> freshMideaControllercleanCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+    InteractionInfo freshMideaControllercleanInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.FreshMideaControllerCluster) cluster)
+        .clean((DefaultClusterCallback) callback
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        freshMideaControllercleanCommandParams
+    );
+    freshMideaControllerClusterInteractionInfoMap.put("clean", freshMideaControllercleanInteractionInfo);
+
+    Map<String, CommandParameterInfo> freshMideaControllercancelCleanCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+    InteractionInfo freshMideaControllercancelCleanInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.FreshMideaControllerCluster) cluster)
+        .cancelClean((DefaultClusterCallback) callback
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        freshMideaControllercancelCleanCommandParams
+    );
+    freshMideaControllerClusterInteractionInfoMap.put("cancelClean", freshMideaControllercancelCleanInteractionInfo);
+
+    Map<String, CommandParameterInfo> freshMideaControllersetTimerCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    CommandParameterInfo freshMideaControllersetTimermodeCommandParameterInfo = new CommandParameterInfo("mode", Boolean.class, Boolean.class);
+    freshMideaControllersetTimerCommandParams.put("mode",freshMideaControllersetTimermodeCommandParameterInfo);
+
+    CommandParameterInfo freshMideaControllersetTimerminutesCommandParameterInfo = new CommandParameterInfo("minutes", Integer.class, Integer.class);
+    freshMideaControllersetTimerCommandParams.put("minutes",freshMideaControllersetTimerminutesCommandParameterInfo);
+    InteractionInfo freshMideaControllersetTimerInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.FreshMideaControllerCluster) cluster)
+        .setTimer((DefaultClusterCallback) callback
+        , (Boolean)
+        commandArguments.get("mode")
+        , (Integer)
+        commandArguments.get("minutes")
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        freshMideaControllersetTimerCommandParams
+    );
+    freshMideaControllerClusterInteractionInfoMap.put("setTimer", freshMideaControllersetTimerInteractionInfo);
+
+    Map<String, CommandParameterInfo> freshMideaControllercancelTimerCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    CommandParameterInfo freshMideaControllercancelTimermodeCommandParameterInfo = new CommandParameterInfo("mode", Boolean.class, Boolean.class);
+    freshMideaControllercancelTimerCommandParams.put("mode",freshMideaControllercancelTimermodeCommandParameterInfo);
+    InteractionInfo freshMideaControllercancelTimerInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.FreshMideaControllerCluster) cluster)
+        .cancelTimer((DefaultClusterCallback) callback
+        , (Boolean)
+        commandArguments.get("mode")
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        freshMideaControllercancelTimerCommandParams
+    );
+    freshMideaControllerClusterInteractionInfoMap.put("cancelTimer", freshMideaControllercancelTimerInteractionInfo);
+
+    commandMap.put("freshMideaController", freshMideaControllerClusterInteractionInfoMap);
+
+    Map<String, InteractionInfo> freshWaterHeaterControllerClusterInteractionInfoMap = new LinkedHashMap<>();
+
+    Map<String, CommandParameterInfo> freshWaterHeaterControlleranodeChangeRequestCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+    InteractionInfo freshWaterHeaterControlleranodeChangeRequestInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.FreshWaterHeaterControllerCluster) cluster)
+        .anodeChangeRequest((DefaultClusterCallback) callback
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        freshWaterHeaterControlleranodeChangeRequestCommandParams
+    );
+    freshWaterHeaterControllerClusterInteractionInfoMap.put("anodeChangeRequest", freshWaterHeaterControlleranodeChangeRequestInteractionInfo);
+
+    Map<String, CommandParameterInfo> freshWaterHeaterControlleranodeChangeConfirmedCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+    InteractionInfo freshWaterHeaterControlleranodeChangeConfirmedInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.FreshWaterHeaterControllerCluster) cluster)
+        .anodeChangeConfirmed((DefaultClusterCallback) callback
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        freshWaterHeaterControlleranodeChangeConfirmedCommandParams
+    );
+    freshWaterHeaterControllerClusterInteractionInfoMap.put("anodeChangeConfirmed", freshWaterHeaterControlleranodeChangeConfirmedInteractionInfo);
+
+    commandMap.put("freshWaterHeaterController", freshWaterHeaterControllerClusterInteractionInfoMap);
+
+    Map<String, InteractionInfo> photonTimeClusterInteractionInfoMap = new LinkedHashMap<>();
+
+    Map<String, CommandParameterInfo> photonTimesetTimeZoneCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    CommandParameterInfo photonTimesetTimeZoneposixRuleCommandParameterInfo = new CommandParameterInfo("posixRule", String.class, String.class);
+    photonTimesetTimeZoneCommandParams.put("posixRule",photonTimesetTimeZoneposixRuleCommandParameterInfo);
+
+    CommandParameterInfo photonTimesetTimeZonezoneNameCommandParameterInfo = new CommandParameterInfo("zoneName", Optional.class, String.class);
+    photonTimesetTimeZoneCommandParams.put("zoneName",photonTimesetTimeZonezoneNameCommandParameterInfo);
+    InteractionInfo photonTimesetTimeZoneInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.PhotonTimeCluster) cluster)
+        .setTimeZone((DefaultClusterCallback) callback
+        , (String)
+        commandArguments.get("posixRule")
+        , (Optional<String>)
+        commandArguments.get("zoneName")
+        );
+      },
+      () -> new DelegatedDefaultClusterCallback(),
+        photonTimesetTimeZoneCommandParams
+    );
+    photonTimeClusterInteractionInfoMap.put("setTimeZone", photonTimesetTimeZoneInteractionInfo);
+
+    commandMap.put("photonTime", photonTimeClusterInteractionInfoMap);
 
     Map<String, InteractionInfo> unitTestingClusterInteractionInfoMap = new LinkedHashMap<>();
 
