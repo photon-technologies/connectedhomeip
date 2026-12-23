@@ -56,6 +56,8 @@ static_library("ESP32") {
     "ESP32Config.h",
     "ESP32Utils.cpp",
     "ESP32Utils.h",
+    "FctryStoreManager.h",
+    "FctryStoreManagerImpl.cpp",
     "KeyValueStoreManagerImpl.cpp",
     "KeyValueStoreManagerImpl.h",
     "PlatformManagerImpl.cpp",
