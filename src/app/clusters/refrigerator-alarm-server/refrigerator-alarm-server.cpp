@@ -133,6 +133,9 @@ Status RefrigeratorAlarmServer::SetStateValue(EndpointId endpoint, BitMask<Alarm
 
     ChipLogProgress(Zcl, "Refrigerator Alarm: State ep%d value: %" PRIx32 "", endpoint, newState.Raw());
 
+    // Photon: no event when nothing changed.
+    VerifyOrReturnValue(currentState != newState, status);
+
     // Generate Notify event.
     BitMask<AlarmMap> becameActive;
     becameActive.Set(newState).Clear(currentState);
