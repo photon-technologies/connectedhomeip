@@ -82,7 +82,10 @@ void ClearTimer(EndpointId endpoint)
 ScopedNodeId GetSourceScopedNodeId(CommandHandler * commandObj)
 {
     ScopedNodeId sourceNodeId = ScopedNodeId();
-    auto sessionHandle        = commandObj->GetExchangeContext()->GetSessionHandle();
+    // Photon: commands from the cloud have no exchange.
+    auto * exchangeContext = commandObj->GetExchangeContext();
+    VerifyOrReturnValue(exchangeContext != nullptr, sourceNodeId);
+    auto sessionHandle = exchangeContext->GetSessionHandle();
 
     if (sessionHandle->IsSecureSession())
     {
