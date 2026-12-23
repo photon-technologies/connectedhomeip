@@ -210,6 +210,8 @@ static_library("interaction-model") {
     "reporting/ReportSchedulerImpl.h",
     "reporting/SynchronizedReportSchedulerImpl.cpp",
     "reporting/SynchronizedReportSchedulerImpl.h",
+    "reporting/PhotonReporting.cpp",
+    "reporting/PhotonReporting.h",
     "reporting/reporting.cpp",
     "reporting/reporting.h",
   ]

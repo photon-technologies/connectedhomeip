@@ -21,6 +21,7 @@
 #include <access/SubjectDescriptor.h>
 #include <app/EventManagement.h>
 #include <app/InteractionModelEngine.h>
+#include <app/reporting/PhotonReporting.h>
 #include <lib/core/TLVUtilities.h>
 #include <lib/support/CodeUtils.h>
 #include <lib/support/logging/CHIPLogging.h>
@@ -489,6 +490,9 @@ exit:
                       ChipLogValueMEI(opts.mPath.mClusterId), opts.mPath.mEventId,
                       opts.mTimestamp.mType == Timestamp::Type::kSystem ? "Sys" : "Epoch", ChipLogValueX64(opts.mTimestamp.mValue));
 #endif // CHIP_CONFIG_EVENT_LOGGING_VERBOSE_DEBUG_LOGS
+
+        // Photon: tell the application about every logged event (cloud reporting).
+        PhotonReporting::NotifyEventLogged(opts.mPath, opts.mFabricIndex, opts.mPriority, aEventNumber, opts.mTimestamp);
 
         err = mpEventReporter->NewEventGenerated(opts.mPath, mBytesWritten);
     }

@@ -31,6 +31,7 @@
 #include <app/data-model-provider/Provider.h>
 #include <app/icd/server/ICDServerConfig.h>
 #include <app/reporting/Engine.h>
+#include <app/reporting/PhotonReporting.h>
 #include <app/reporting/reporting.h>
 #include <app/util/MatterCallbacks.h>
 #include <lib/core/CHIPError.h>
@@ -1105,6 +1106,9 @@ CHIP_ERROR Engine::InsertPathIntoDirtySet(const AttributePathParams & aAttribute
 
 CHIP_ERROR Engine::SetDirty(const AttributePathParams & aAttributePath)
 {
+    // Photon: tell the application about every attribute change (cloud reporting).
+    PhotonReporting::NotifyAttributeChanged(aAttributePath);
+
     BumpDirtySetGeneration();
 
     bool intersectsInterestPath     = false;
