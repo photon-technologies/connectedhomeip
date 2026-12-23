@@ -553,11 +553,13 @@ TEST_F(TestPhotonReporting, AttributeChangeReachesHookOnce)
 TEST_F(TestPhotonReporting, EventReachesHookOnce)
 {
     chip::app::EventManagement & logMgmt = chip::app::EventManagement::GetInstance();
+    // LogEvent uses this number for the next event, then moves on to the one after.
+    const chip::EventNumber expectedNumber = logMgmt.GetLastEventNumber();
     LogLivenessEvent(logMgmt);
     EXPECT_EQ(gEventHookCalls, 1u);
     EXPECT_EQ(gHookEventPath.mClusterId, kLivenessClusterId);
     EXPECT_EQ(gHookEventPath.mEventId, kLivenessChangeEvent);
-    EXPECT_EQ(gHookEventNumber, logMgmt.GetLastEventNumber());
+    EXPECT_EQ(gHookEventNumber, expectedNumber);
 }
 
 } // namespace
