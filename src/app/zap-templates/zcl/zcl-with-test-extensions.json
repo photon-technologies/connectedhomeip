@@ -159,7 +159,8 @@
         "matter-devices.xml",
         "sample-mei-cluster.xml",
         "zone-management-cluster.xml",
-        "photon-smart-cluster.xml"
+        "photon-smart-cluster.xml",
+        "photon-time-cluster.xml"
     ],
     "manufacturersXml": "./data-model/manufacturers.xml",
     "options": {
@@ -986,6 +987,13 @@
             "InsightsParams",
             "MqttReportEnabled",
             "PublicIpv4Enabled"
+        ],
+        "Photon Time": [
+            "PosixRule",
+            "RuleSource",
+            "UTCOffset",
+            "DSTActive",
+            "ZoneName"
         ]
     },
     "mandatoryDeviceTypes": "0x0016",
