@@ -311,6 +311,8 @@ char const * ClusterIdToText(chip::ClusterId id)
         return "FreshWaterHeaterController";
     case chip::app::Clusters::PhotonTime::Id:
         return "PhotonTime";
+    case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Id:
+        return "FreshWaterHeaterErrorsAlarm";
     case chip::app::Clusters::UnitTesting::Id:
         return "UnitTesting";
     case chip::app::Clusters::FaultInjection::Id:
@@ -5018,12 +5020,14 @@ char const * AttributeIdToText(chip::ClusterId cluster, chip::AttributeId id)
             return "MaximumBoostTime";
         case chip::app::Clusters::FreshWaterHeaterController::Attributes::CurrentBoostModeSetpoint::Id:
             return "CurrentBoostModeSetpoint";
-        case chip::app::Clusters::FreshWaterHeaterController::Attributes::ErrorCode::Id:
-            return "ErrorCode";
         case chip::app::Clusters::FreshWaterHeaterController::Attributes::AntiLegionellaState::Id:
             return "AntiLegionellaState";
         case chip::app::Clusters::FreshWaterHeaterController::Attributes::EnergyReportInterval::Id:
             return "EnergyReportInterval";
+        case chip::app::Clusters::FreshWaterHeaterController::Attributes::VoltageMinValid::Id:
+            return "VoltageMinValid";
+        case chip::app::Clusters::FreshWaterHeaterController::Attributes::VoltageMaxValid::Id:
+            return "VoltageMaxValid";
         case chip::app::Clusters::FreshWaterHeaterController::Attributes::GeneratedCommandList::Id:
             return "GeneratedCommandList";
         case chip::app::Clusters::FreshWaterHeaterController::Attributes::AcceptedCommandList::Id:
@@ -5060,6 +5064,29 @@ char const * AttributeIdToText(chip::ClusterId cluster, chip::AttributeId id)
         case chip::app::Clusters::PhotonTime::Attributes::FeatureMap::Id:
             return "FeatureMap";
         case chip::app::Clusters::PhotonTime::Attributes::ClusterRevision::Id:
+            return "ClusterRevision";
+        default:
+            return "Unknown";
+        }
+    }
+    case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Id: {
+        switch (id)
+        {
+        case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Attributes::Mask::Id:
+            return "Mask";
+        case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Attributes::State::Id:
+            return "State";
+        case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Attributes::Supported::Id:
+            return "Supported";
+        case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Attributes::GeneratedCommandList::Id:
+            return "GeneratedCommandList";
+        case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Attributes::AcceptedCommandList::Id:
+            return "AcceptedCommandList";
+        case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Attributes::AttributeList::Id:
+            return "AttributeList";
+        case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Attributes::FeatureMap::Id:
+            return "FeatureMap";
+        case chip::app::Clusters::FreshWaterHeaterErrorsAlarm::Attributes::ClusterRevision::Id:
             return "ClusterRevision";
         default:
             return "Unknown";
@@ -6660,6 +6687,8 @@ char const * AcceptedCommandIdToText(chip::ClusterId cluster, chip::CommandId id
             return "AnodeChangeRequest";
         case chip::app::Clusters::FreshWaterHeaterController::Commands::AnodeChangeConfirmed::Id:
             return "AnodeChangeConfirmed";
+        case chip::app::Clusters::FreshWaterHeaterController::Commands::SetVoltageLimits::Id:
+            return "SetVoltageLimits";
         default:
             return "Unknown";
         }

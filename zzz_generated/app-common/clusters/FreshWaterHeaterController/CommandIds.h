@@ -19,6 +19,10 @@ namespace AnodeChangeConfirmed {
 inline constexpr CommandId Id = 0x00000001;
 } // namespace AnodeChangeConfirmed
 
+namespace SetVoltageLimits {
+inline constexpr CommandId Id = 0x00000002;
+} // namespace SetVoltageLimits
+
 } // namespace Commands
 } // namespace FreshWaterHeaterController
 } // namespace Clusters

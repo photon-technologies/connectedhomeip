@@ -20346,17 +20346,6 @@ public class ClusterReadMapping {
           readFreshWaterHeaterControllerMaximumBoostTimeCommandParams
         );
         result.put("readMaximumBoostTimeAttribute", readFreshWaterHeaterControllerMaximumBoostTimeAttributeInteractionInfo);
-     Map<String, CommandParameterInfo> readFreshWaterHeaterControllerErrorCodeCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
-        InteractionInfo readFreshWaterHeaterControllerErrorCodeAttributeInteractionInfo = new InteractionInfo(
-          (cluster, callback, commandArguments) -> {
-            ((ChipClusters.FreshWaterHeaterControllerCluster) cluster).readErrorCodeAttribute(
-              (ChipClusters.IntegerAttributeCallback) callback
-            );
-          },
-          () -> new ClusterInfoMapping.DelegatedIntegerAttributeCallback(),
-          readFreshWaterHeaterControllerErrorCodeCommandParams
-        );
-        result.put("readErrorCodeAttribute", readFreshWaterHeaterControllerErrorCodeAttributeInteractionInfo);
      Map<String, CommandParameterInfo> readFreshWaterHeaterControllerAntiLegionellaStateCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
         InteractionInfo readFreshWaterHeaterControllerAntiLegionellaStateAttributeInteractionInfo = new InteractionInfo(
           (cluster, callback, commandArguments) -> {
@@ -20379,6 +20368,28 @@ public class ClusterReadMapping {
           readFreshWaterHeaterControllerEnergyReportIntervalCommandParams
         );
         result.put("readEnergyReportIntervalAttribute", readFreshWaterHeaterControllerEnergyReportIntervalAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterControllerVoltageMinValidCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterControllerVoltageMinValidAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterControllerCluster) cluster).readVoltageMinValidAttribute(
+              (ChipClusters.FreshWaterHeaterControllerCluster.VoltageMinValidAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedFreshWaterHeaterControllerClusterVoltageMinValidAttributeCallback(),
+          readFreshWaterHeaterControllerVoltageMinValidCommandParams
+        );
+        result.put("readVoltageMinValidAttribute", readFreshWaterHeaterControllerVoltageMinValidAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterControllerVoltageMaxValidCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterControllerVoltageMaxValidAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterControllerCluster) cluster).readVoltageMaxValidAttribute(
+              (ChipClusters.FreshWaterHeaterControllerCluster.VoltageMaxValidAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedFreshWaterHeaterControllerClusterVoltageMaxValidAttributeCallback(),
+          readFreshWaterHeaterControllerVoltageMaxValidCommandParams
+        );
+        result.put("readVoltageMaxValidAttribute", readFreshWaterHeaterControllerVoltageMaxValidAttributeInteractionInfo);
      Map<String, CommandParameterInfo> readFreshWaterHeaterControllerGeneratedCommandListCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
         InteractionInfo readFreshWaterHeaterControllerGeneratedCommandListAttributeInteractionInfo = new InteractionInfo(
           (cluster, callback, commandArguments) -> {
@@ -20548,6 +20559,98 @@ public class ClusterReadMapping {
           readPhotonTimeClusterRevisionCommandParams
         );
         result.put("readClusterRevisionAttribute", readPhotonTimeClusterRevisionAttributeInteractionInfo);
+     
+       return result;
+    }
+    private static Map<String, InteractionInfo> readFreshWaterHeaterErrorsAlarmInteractionInfo() {
+       Map<String, InteractionInfo> result = new LinkedHashMap<>();Map<String, CommandParameterInfo> readFreshWaterHeaterErrorsAlarmMaskCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterErrorsAlarmMaskAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterErrorsAlarmCluster) cluster).readMaskAttribute(
+              (ChipClusters.LongAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedLongAttributeCallback(),
+          readFreshWaterHeaterErrorsAlarmMaskCommandParams
+        );
+        result.put("readMaskAttribute", readFreshWaterHeaterErrorsAlarmMaskAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterErrorsAlarmStateCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterErrorsAlarmStateAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterErrorsAlarmCluster) cluster).readStateAttribute(
+              (ChipClusters.LongAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedLongAttributeCallback(),
+          readFreshWaterHeaterErrorsAlarmStateCommandParams
+        );
+        result.put("readStateAttribute", readFreshWaterHeaterErrorsAlarmStateAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterErrorsAlarmSupportedCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterErrorsAlarmSupportedAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterErrorsAlarmCluster) cluster).readSupportedAttribute(
+              (ChipClusters.LongAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedLongAttributeCallback(),
+          readFreshWaterHeaterErrorsAlarmSupportedCommandParams
+        );
+        result.put("readSupportedAttribute", readFreshWaterHeaterErrorsAlarmSupportedAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterErrorsAlarmGeneratedCommandListCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterErrorsAlarmGeneratedCommandListAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterErrorsAlarmCluster) cluster).readGeneratedCommandListAttribute(
+              (ChipClusters.FreshWaterHeaterErrorsAlarmCluster.GeneratedCommandListAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedFreshWaterHeaterErrorsAlarmClusterGeneratedCommandListAttributeCallback(),
+          readFreshWaterHeaterErrorsAlarmGeneratedCommandListCommandParams
+        );
+        result.put("readGeneratedCommandListAttribute", readFreshWaterHeaterErrorsAlarmGeneratedCommandListAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterErrorsAlarmAcceptedCommandListCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterErrorsAlarmAcceptedCommandListAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterErrorsAlarmCluster) cluster).readAcceptedCommandListAttribute(
+              (ChipClusters.FreshWaterHeaterErrorsAlarmCluster.AcceptedCommandListAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedFreshWaterHeaterErrorsAlarmClusterAcceptedCommandListAttributeCallback(),
+          readFreshWaterHeaterErrorsAlarmAcceptedCommandListCommandParams
+        );
+        result.put("readAcceptedCommandListAttribute", readFreshWaterHeaterErrorsAlarmAcceptedCommandListAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterErrorsAlarmAttributeListCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterErrorsAlarmAttributeListAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterErrorsAlarmCluster) cluster).readAttributeListAttribute(
+              (ChipClusters.FreshWaterHeaterErrorsAlarmCluster.AttributeListAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedFreshWaterHeaterErrorsAlarmClusterAttributeListAttributeCallback(),
+          readFreshWaterHeaterErrorsAlarmAttributeListCommandParams
+        );
+        result.put("readAttributeListAttribute", readFreshWaterHeaterErrorsAlarmAttributeListAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterErrorsAlarmFeatureMapCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterErrorsAlarmFeatureMapAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterErrorsAlarmCluster) cluster).readFeatureMapAttribute(
+              (ChipClusters.LongAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedLongAttributeCallback(),
+          readFreshWaterHeaterErrorsAlarmFeatureMapCommandParams
+        );
+        result.put("readFeatureMapAttribute", readFreshWaterHeaterErrorsAlarmFeatureMapAttributeInteractionInfo);
+     Map<String, CommandParameterInfo> readFreshWaterHeaterErrorsAlarmClusterRevisionCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+        InteractionInfo readFreshWaterHeaterErrorsAlarmClusterRevisionAttributeInteractionInfo = new InteractionInfo(
+          (cluster, callback, commandArguments) -> {
+            ((ChipClusters.FreshWaterHeaterErrorsAlarmCluster) cluster).readClusterRevisionAttribute(
+              (ChipClusters.IntegerAttributeCallback) callback
+            );
+          },
+          () -> new ClusterInfoMapping.DelegatedIntegerAttributeCallback(),
+          readFreshWaterHeaterErrorsAlarmClusterRevisionCommandParams
+        );
+        result.put("readClusterRevisionAttribute", readFreshWaterHeaterErrorsAlarmClusterRevisionAttributeInteractionInfo);
      
        return result;
     }
@@ -21821,6 +21924,7 @@ public class ClusterReadMapping {
             put("freshMideaController", readFreshMideaControllerInteractionInfo());
             put("freshWaterHeaterController", readFreshWaterHeaterControllerInteractionInfo());
             put("photonTime", readPhotonTimeInteractionInfo());
+            put("freshWaterHeaterErrorsAlarm", readFreshWaterHeaterErrorsAlarmInteractionInfo());
             put("unitTesting", readUnitTestingInteractionInfo());
             put("faultInjection", readFaultInjectionInteractionInfo());
             put("sampleMei", readSampleMeiInteractionInfo());}};

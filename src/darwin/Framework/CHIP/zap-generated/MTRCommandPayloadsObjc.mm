@@ -43296,6 +43296,101 @@ NS_ASSUME_NONNULL_BEGIN
 }
 @end
 
+@implementation MTRFreshWaterHeaterControllerClusterSetVoltageLimitsParams
+- (instancetype)init
+{
+    if (self = [super init]) {
+
+        _voltageMinValid = nil;
+
+        _voltageMaxValid = nil;
+        _timedInvokeTimeoutMs = nil;
+        _serverSideProcessingTimeout = nil;
+    }
+    return self;
+}
+
+- (id)copyWithZone:(NSZone * _Nullable)zone;
+{
+    auto other = [[MTRFreshWaterHeaterControllerClusterSetVoltageLimitsParams alloc] init];
+
+    other.voltageMinValid = self.voltageMinValid;
+    other.voltageMaxValid = self.voltageMaxValid;
+    other.timedInvokeTimeoutMs = self.timedInvokeTimeoutMs;
+    other.serverSideProcessingTimeout = self.serverSideProcessingTimeout;
+
+    return other;
+}
+
+- (NSString *)description
+{
+    NSString * descriptionString = [NSString stringWithFormat:@"<%@: voltageMinValid:%@; voltageMaxValid:%@; >", NSStringFromClass([self class]), _voltageMinValid, _voltageMaxValid];
+    return descriptionString;
+}
+
+@end
+
+@implementation MTRFreshWaterHeaterControllerClusterSetVoltageLimitsParams (InternalMethods)
+
+- (CHIP_ERROR)_encodeToTLVReader:(chip::System::PacketBufferTLVReader &)reader
+{
+    chip::app::Clusters::FreshWaterHeaterController::Commands::SetVoltageLimits::Type encodableStruct;
+    ListFreer listFreer;
+    {
+        if (self.voltageMinValid == nil) {
+            encodableStruct.voltageMinValid.SetNull();
+        } else {
+            auto & nonNullValue_0 = encodableStruct.voltageMinValid.SetNonNull();
+            nonNullValue_0 = self.voltageMinValid.unsignedShortValue;
+        }
+    }
+    {
+        if (self.voltageMaxValid == nil) {
+            encodableStruct.voltageMaxValid.SetNull();
+        } else {
+            auto & nonNullValue_0 = encodableStruct.voltageMaxValid.SetNonNull();
+            nonNullValue_0 = self.voltageMaxValid.unsignedShortValue;
+        }
+    }
+
+    auto buffer = chip::System::PacketBufferHandle::New(chip::System::PacketBuffer::kMaxSizeWithoutReserve, 0);
+    if (buffer.IsNull()) {
+        return CHIP_ERROR_NO_MEMORY;
+    }
+
+    chip::System::PacketBufferTLVWriter writer;
+    // Commands never need chained buffers, since they cannot be chunked.
+    writer.Init(std::move(buffer), /* useChainedBuffers = */ false);
+
+    ReturnErrorOnFailure(chip::app::DataModel::Encode(writer, chip::TLV::AnonymousTag(), encodableStruct));
+
+    ReturnErrorOnFailure(writer.Finalize(&buffer));
+
+    reader.Init(std::move(buffer));
+    return reader.Next(chip::TLV::kTLVType_Structure, chip::TLV::AnonymousTag());
+}
+
+- (NSDictionary<NSString *, id> * _Nullable)_encodeAsDataValue:(NSError * __autoreleasing *)error
+{
+    chip::System::PacketBufferTLVReader reader;
+    CHIP_ERROR err = [self _encodeToTLVReader:reader];
+    if (err != CHIP_NO_ERROR) {
+        if (error) {
+            *error = [MTRError errorForCHIPErrorCode:err];
+        }
+        return nil;
+    }
+
+    auto decodedObj = MTRDecodeDataValueDictionaryFromCHIPTLV(&reader);
+    if (decodedObj == nil) {
+        if (error) {
+            *error = [MTRError errorForCHIPErrorCode:CHIP_ERROR_INCORRECT_STATE];
+        }
+    }
+    return decodedObj;
+}
+@end
+
 @implementation MTRPhotonTimeClusterSetTimeZoneParams
 - (instancetype)init
 {

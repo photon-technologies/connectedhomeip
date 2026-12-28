@@ -6915,13 +6915,16 @@ static BOOL AttributeIsSpecifiedInFreshWaterHeaterControllerCluster(AttributeId 
     case Attributes::CurrentBoostModeSetpoint::Id: {
         return YES;
     }
-    case Attributes::ErrorCode::Id: {
-        return YES;
-    }
     case Attributes::AntiLegionellaState::Id: {
         return YES;
     }
     case Attributes::EnergyReportInterval::Id: {
+        return YES;
+    }
+    case Attributes::VoltageMinValid::Id: {
+        return YES;
+    }
+    case Attributes::VoltageMaxValid::Id: {
         return YES;
     }
     case Attributes::GeneratedCommandList::Id: {
@@ -6981,6 +6984,40 @@ static BOOL AttributeIsSpecifiedInPhotonTimeCluster(AttributeId aAttributeId)
     }
     default: {
         // Not a known PhotonTime attribute.
+        return NO;
+    }
+    }
+}
+static BOOL AttributeIsSpecifiedInFreshWaterHeaterErrorsAlarmCluster(AttributeId aAttributeId)
+{
+    using namespace Clusters::FreshWaterHeaterErrorsAlarm;
+    switch (aAttributeId) {
+    case Attributes::Mask::Id: {
+        return YES;
+    }
+    case Attributes::State::Id: {
+        return YES;
+    }
+    case Attributes::Supported::Id: {
+        return YES;
+    }
+    case Attributes::GeneratedCommandList::Id: {
+        return YES;
+    }
+    case Attributes::AcceptedCommandList::Id: {
+        return YES;
+    }
+    case Attributes::AttributeList::Id: {
+        return YES;
+    }
+    case Attributes::FeatureMap::Id: {
+        return YES;
+    }
+    case Attributes::ClusterRevision::Id: {
+        return YES;
+    }
+    default: {
+        // Not a known FreshWaterHeaterErrorsAlarm attribute.
         return NO;
     }
     }
@@ -7728,6 +7765,9 @@ BOOL MTRAttributeIsSpecified(ClusterId aClusterId, AttributeId aAttributeId)
     }
     case Clusters::PhotonTime::Id: {
         return AttributeIsSpecifiedInPhotonTimeCluster(aAttributeId);
+    }
+    case Clusters::FreshWaterHeaterErrorsAlarm::Id: {
+        return AttributeIsSpecifiedInFreshWaterHeaterErrorsAlarmCluster(aAttributeId);
     }
     case Clusters::UnitTesting::Id: {
         return AttributeIsSpecifiedInUnitTestingCluster(aAttributeId);

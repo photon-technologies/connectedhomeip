@@ -381,6 +381,12 @@ After changing a Photon cluster, regenerate and **commit the new untracked files
   ERROR ("Real time unavailable"). "Failed to retrieve Last Known Good UTC Time" stays an ERROR. Generic: a
   candidate for an upstream PR.
 
+- **Water heater errors** (`fresh-water-heater-errors.xml`, `0x15E7FC09`). This cluster replaces attribute 0x001B
+  (`ErrorCode`) and event 0x02 (`NotifyError`) of `FreshWaterHeaterController`, which is revision 2 without them.
+  Never reuse the two ids. The cluster follows Alarm Base without its Reset feature, so attribute 0x0001 (Latch)
+  and command 0x00 (Reset) stay free. Its name and XML file name are those of a deleted cluster on `0x15E7FC06`,
+  now Photon Time: do not bring the old file back on a merge.
+
 ---
 
 ## Category C — Incidental, not real changes (ignore / revert on rebase)

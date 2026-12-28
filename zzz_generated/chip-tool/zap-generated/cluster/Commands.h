@@ -178,6 +178,7 @@
 | FreshMideaController                                                | 0x15E7FC04|
 | FreshWaterHeaterController                                          | 0x15E7FC05|
 | PhotonTime                                                          | 0x15E7FC06|
+| FreshWaterHeaterErrorsAlarm                                         | 0x15E7FC09|
 | UnitTesting                                                         | 0xFFF1FC05|
 | FaultInjection                                                      | 0xFFF1FC06|
 | SampleMei                                                           | 0xFFF1FC20|
@@ -17896,6 +17897,7 @@ private:
 | Commands:                                                           |        |
 | * AnodeChangeRequest                                                |   0x00 |
 | * AnodeChangeConfirmed                                              |   0x01 |
+| * SetVoltageLimits                                                  |   0x02 |
 |------------------------------------------------------------------------------|
 | Attributes:                                                         |        |
 | * ColdWaterTemperature                                              | 0x0000 |
@@ -17925,9 +17927,10 @@ private:
 | * RequiresAnodeChange                                               | 0x0018 |
 | * MaximumBoostTime                                                  | 0x0019 |
 | * CurrentBoostModeSetpoint                                          | 0x001A |
-| * ErrorCode                                                         | 0x001B |
 | * AntiLegionellaState                                               | 0x001C |
 | * EnergyReportInterval                                              | 0x001D |
+| * VoltageMinValid                                                   | 0x001E |
+| * VoltageMaxValid                                                   | 0x001F |
 | * GeneratedCommandList                                              | 0xFFF8 |
 | * AcceptedCommandList                                               | 0xFFF9 |
 | * AttributeList                                                     | 0xFFFB |
@@ -17937,7 +17940,6 @@ private:
 | Events:                                                             |        |
 | * AntiLegionellaCycleStarted                                        | 0x0000 |
 | * AntiLegionellaCycleCompleted                                      | 0x0001 |
-| * NotifyError                                                       | 0x0002 |
 \*----------------------------------------------------------------------------*/
 
 /*
@@ -18014,6 +18016,45 @@ private:
     chip::app::Clusters::FreshWaterHeaterController::Commands::AnodeChangeConfirmed::Type mRequest;
 };
 
+/*
+ * Command SetVoltageLimits
+ */
+class FreshWaterHeaterControllerSetVoltageLimits : public ClusterCommand
+{
+public:
+    FreshWaterHeaterControllerSetVoltageLimits(CredentialIssuerCommands * credsIssuerConfig) :
+        ClusterCommand("set-voltage-limits", credsIssuerConfig)
+    {
+        AddArgument("VoltageMinValid", 0, UINT16_MAX, &mRequest.voltageMinValid);
+        AddArgument("VoltageMaxValid", 0, UINT16_MAX, &mRequest.voltageMaxValid);
+        ClusterCommand::AddArguments();
+    }
+
+    CHIP_ERROR SendCommand(chip::DeviceProxy * device, std::vector<chip::EndpointId> endpointIds) override
+    {
+        constexpr chip::ClusterId clusterId = chip::app::Clusters::FreshWaterHeaterController::Id;
+        constexpr chip::CommandId commandId = chip::app::Clusters::FreshWaterHeaterController::Commands::SetVoltageLimits::Id;
+
+        ChipLogProgress(chipTool, "Sending cluster (0x%08" PRIX32 ") command (0x%08" PRIX32 ") on endpoint %u", clusterId,
+                        commandId, endpointIds.at(0));
+        return ClusterCommand::SendCommand(device, endpointIds.at(0), clusterId, commandId, mRequest);
+    }
+
+    CHIP_ERROR SendGroupCommand(chip::GroupId groupId, chip::FabricIndex fabricIndex) override
+    {
+        constexpr chip::ClusterId clusterId = chip::app::Clusters::FreshWaterHeaterController::Id;
+        constexpr chip::CommandId commandId = chip::app::Clusters::FreshWaterHeaterController::Commands::SetVoltageLimits::Id;
+
+        ChipLogProgress(chipTool, "Sending cluster (0x%08" PRIX32 ") command (0x%08" PRIX32 ") on Group %u", clusterId, commandId,
+                        groupId);
+
+        return ClusterCommand::SendGroupCommand(groupId, fabricIndex, clusterId, commandId, mRequest);
+    }
+
+private:
+    chip::app::Clusters::FreshWaterHeaterController::Commands::SetVoltageLimits::Type mRequest;
+};
+
 /*----------------------------------------------------------------------------*\
 | Cluster PhotonTime                                                  | 0x15E7FC06 |
 |------------------------------------------------------------------------------|
@@ -18072,6 +18113,25 @@ public:
 private:
     chip::app::Clusters::PhotonTime::Commands::SetTimeZone::Type mRequest;
 };
+
+/*----------------------------------------------------------------------------*\
+| Cluster FreshWaterHeaterErrorsAlarm                                 | 0x15E7FC09 |
+|------------------------------------------------------------------------------|
+| Commands:                                                           |        |
+|------------------------------------------------------------------------------|
+| Attributes:                                                         |        |
+| * Mask                                                              | 0x0000 |
+| * State                                                             | 0x0002 |
+| * Supported                                                         | 0x0003 |
+| * GeneratedCommandList                                              | 0xFFF8 |
+| * AcceptedCommandList                                               | 0xFFF9 |
+| * AttributeList                                                     | 0xFFFB |
+| * FeatureMap                                                        | 0xFFFC |
+| * ClusterRevision                                                   | 0xFFFD |
+|------------------------------------------------------------------------------|
+| Events:                                                             |        |
+| * Notify                                                            | 0x0000 |
+\*----------------------------------------------------------------------------*/
 
 /*----------------------------------------------------------------------------*\
 | Cluster UnitTesting                                                 | 0xFFF1FC05 |
@@ -32179,6 +32239,7 @@ void registerClusterFreshWaterHeaterController(Commands & commands, CredentialIs
         make_unique<ClusterCommand>(Id, credsIssuerConfig),                             //
         make_unique<FreshWaterHeaterControllerAnodeChangeRequest>(credsIssuerConfig),   //
         make_unique<FreshWaterHeaterControllerAnodeChangeConfirmed>(credsIssuerConfig), //
+        make_unique<FreshWaterHeaterControllerSetVoltageLimits>(credsIssuerConfig),     //
         //
         // Attributes
         //
@@ -32218,9 +32279,10 @@ void registerClusterFreshWaterHeaterController(Commands & commands, CredentialIs
         make_unique<ReadAttribute>(Id, "maximum-boost-time", Attributes::MaximumBoostTime::Id, credsIssuerConfig),       //
         make_unique<ReadAttribute>(Id, "current-boost-mode-setpoint", Attributes::CurrentBoostModeSetpoint::Id,
                                    credsIssuerConfig),                                                                     //
-        make_unique<ReadAttribute>(Id, "error-code", Attributes::ErrorCode::Id, credsIssuerConfig),                        //
         make_unique<ReadAttribute>(Id, "anti-legionella-state", Attributes::AntiLegionellaState::Id, credsIssuerConfig),   //
         make_unique<ReadAttribute>(Id, "energy-report-interval", Attributes::EnergyReportInterval::Id, credsIssuerConfig), //
+        make_unique<ReadAttribute>(Id, "voltage-min-valid", Attributes::VoltageMinValid::Id, credsIssuerConfig),           //
+        make_unique<ReadAttribute>(Id, "voltage-max-valid", Attributes::VoltageMaxValid::Id, credsIssuerConfig),           //
         make_unique<ReadAttribute>(Id, "generated-command-list", Attributes::GeneratedCommandList::Id, credsIssuerConfig), //
         make_unique<ReadAttribute>(Id, "accepted-command-list", Attributes::AcceptedCommandList::Id, credsIssuerConfig),   //
         make_unique<ReadAttribute>(Id, "attribute-list", Attributes::AttributeList::Id, credsIssuerConfig),                //
@@ -32292,13 +32354,17 @@ void registerClusterFreshWaterHeaterController(Commands & commands, CredentialIs
             chip::app::Clusters::FreshWaterHeaterController::Structs::WaterHeaterBoostInfoStruct::Type>>>(
             Id, "current-boost-mode-setpoint", Attributes::CurrentBoostModeSetpoint::Id, WriteCommandType::kForceWrite,
             credsIssuerConfig), //
-        make_unique<WriteAttribute<uint8_t>>(Id, "error-code", 0, UINT8_MAX, Attributes::ErrorCode::Id,
-                                             WriteCommandType::kForceWrite, credsIssuerConfig), //
         make_unique<WriteAttribute<chip::app::Clusters::FreshWaterHeaterController::AntiLegionellaStateEnum>>(
             Id, "anti-legionella-state", 0, UINT8_MAX, Attributes::AntiLegionellaState::Id, WriteCommandType::kForceWrite,
             credsIssuerConfig), //
         make_unique<WriteAttribute<uint32_t>>(Id, "energy-report-interval", 0, UINT32_MAX, Attributes::EnergyReportInterval::Id,
                                               WriteCommandType::kWrite, credsIssuerConfig), //
+        make_unique<WriteAttribute<chip::app::DataModel::Nullable<uint16_t>>>(Id, "voltage-min-valid", 0, UINT16_MAX,
+                                                                              Attributes::VoltageMinValid::Id,
+                                                                              WriteCommandType::kForceWrite, credsIssuerConfig), //
+        make_unique<WriteAttribute<chip::app::DataModel::Nullable<uint16_t>>>(Id, "voltage-max-valid", 0, UINT16_MAX,
+                                                                              Attributes::VoltageMaxValid::Id,
+                                                                              WriteCommandType::kForceWrite, credsIssuerConfig), //
         make_unique<WriteAttributeAsComplex<chip::app::DataModel::List<const chip::CommandId>>>(
             Id, "generated-command-list", Attributes::GeneratedCommandList::Id, WriteCommandType::kForceWrite,
             credsIssuerConfig), //
@@ -32347,9 +32413,10 @@ void registerClusterFreshWaterHeaterController(Commands & commands, CredentialIs
         make_unique<SubscribeAttribute>(Id, "maximum-boost-time", Attributes::MaximumBoostTime::Id, credsIssuerConfig),       //
         make_unique<SubscribeAttribute>(Id, "current-boost-mode-setpoint", Attributes::CurrentBoostModeSetpoint::Id,
                                         credsIssuerConfig),                                                                     //
-        make_unique<SubscribeAttribute>(Id, "error-code", Attributes::ErrorCode::Id, credsIssuerConfig),                        //
         make_unique<SubscribeAttribute>(Id, "anti-legionella-state", Attributes::AntiLegionellaState::Id, credsIssuerConfig),   //
         make_unique<SubscribeAttribute>(Id, "energy-report-interval", Attributes::EnergyReportInterval::Id, credsIssuerConfig), //
+        make_unique<SubscribeAttribute>(Id, "voltage-min-valid", Attributes::VoltageMinValid::Id, credsIssuerConfig),           //
+        make_unique<SubscribeAttribute>(Id, "voltage-max-valid", Attributes::VoltageMaxValid::Id, credsIssuerConfig),           //
         make_unique<SubscribeAttribute>(Id, "generated-command-list", Attributes::GeneratedCommandList::Id, credsIssuerConfig), //
         make_unique<SubscribeAttribute>(Id, "accepted-command-list", Attributes::AcceptedCommandList::Id, credsIssuerConfig),   //
         make_unique<SubscribeAttribute>(Id, "attribute-list", Attributes::AttributeList::Id, credsIssuerConfig),                //
@@ -32361,14 +32428,12 @@ void registerClusterFreshWaterHeaterController(Commands & commands, CredentialIs
         make_unique<ReadEvent>(Id, credsIssuerConfig),                                                                          //
         make_unique<ReadEvent>(Id, "anti-legionella-cycle-started", Events::AntiLegionellaCycleStarted::Id, credsIssuerConfig), //
         make_unique<ReadEvent>(Id, "anti-legionella-cycle-completed", Events::AntiLegionellaCycleCompleted::Id,
-                               credsIssuerConfig),                                              //
-        make_unique<ReadEvent>(Id, "notify-error", Events::NotifyError::Id, credsIssuerConfig), //
-        make_unique<SubscribeEvent>(Id, credsIssuerConfig),                                     //
+                               credsIssuerConfig),          //
+        make_unique<SubscribeEvent>(Id, credsIssuerConfig), //
         make_unique<SubscribeEvent>(Id, "anti-legionella-cycle-started", Events::AntiLegionellaCycleStarted::Id,
                                     credsIssuerConfig), //
         make_unique<SubscribeEvent>(Id, "anti-legionella-cycle-completed", Events::AntiLegionellaCycleCompleted::Id,
-                                    credsIssuerConfig),                                              //
-        make_unique<SubscribeEvent>(Id, "notify-error", Events::NotifyError::Id, credsIssuerConfig), //
+                                    credsIssuerConfig), //
     };
 
     commands.RegisterCluster(clusterName, clusterCommands);
@@ -32437,6 +32502,67 @@ void registerClusterPhotonTime(Commands & commands, CredentialIssuerCommands * c
         //
         make_unique<ReadEvent>(Id, credsIssuerConfig),      //
         make_unique<SubscribeEvent>(Id, credsIssuerConfig), //
+    };
+
+    commands.RegisterCluster(clusterName, clusterCommands);
+}
+void registerClusterFreshWaterHeaterErrorsAlarm(Commands & commands, CredentialIssuerCommands * credsIssuerConfig)
+{
+    using namespace chip::app::Clusters::FreshWaterHeaterErrorsAlarm;
+
+    const char * clusterName = "FreshWaterHeaterErrorsAlarm";
+
+    commands_list clusterCommands = {
+        //
+        // Commands
+        //
+        make_unique<ClusterCommand>(Id, credsIssuerConfig), //
+        //
+        // Attributes
+        //
+        make_unique<ReadAttribute>(Id, credsIssuerConfig),                                                                 //
+        make_unique<ReadAttribute>(Id, "mask", Attributes::Mask::Id, credsIssuerConfig),                                   //
+        make_unique<ReadAttribute>(Id, "state", Attributes::State::Id, credsIssuerConfig),                                 //
+        make_unique<ReadAttribute>(Id, "supported", Attributes::Supported::Id, credsIssuerConfig),                         //
+        make_unique<ReadAttribute>(Id, "generated-command-list", Attributes::GeneratedCommandList::Id, credsIssuerConfig), //
+        make_unique<ReadAttribute>(Id, "accepted-command-list", Attributes::AcceptedCommandList::Id, credsIssuerConfig),   //
+        make_unique<ReadAttribute>(Id, "attribute-list", Attributes::AttributeList::Id, credsIssuerConfig),                //
+        make_unique<ReadAttribute>(Id, "feature-map", Attributes::FeatureMap::Id, credsIssuerConfig),                      //
+        make_unique<ReadAttribute>(Id, "cluster-revision", Attributes::ClusterRevision::Id, credsIssuerConfig),            //
+        make_unique<WriteAttribute<>>(Id, credsIssuerConfig),                                                              //
+        make_unique<WriteAttribute<chip::BitMask<chip::app::Clusters::FreshWaterHeaterErrorsAlarm::AlarmBitmap>>>(
+            Id, "mask", 0, UINT32_MAX, Attributes::Mask::Id, WriteCommandType::kForceWrite, credsIssuerConfig), //
+        make_unique<WriteAttribute<chip::BitMask<chip::app::Clusters::FreshWaterHeaterErrorsAlarm::AlarmBitmap>>>(
+            Id, "state", 0, UINT32_MAX, Attributes::State::Id, WriteCommandType::kForceWrite, credsIssuerConfig), //
+        make_unique<WriteAttribute<chip::BitMask<chip::app::Clusters::FreshWaterHeaterErrorsAlarm::AlarmBitmap>>>(
+            Id, "supported", 0, UINT32_MAX, Attributes::Supported::Id, WriteCommandType::kForceWrite, credsIssuerConfig), //
+        make_unique<WriteAttributeAsComplex<chip::app::DataModel::List<const chip::CommandId>>>(
+            Id, "generated-command-list", Attributes::GeneratedCommandList::Id, WriteCommandType::kForceWrite,
+            credsIssuerConfig), //
+        make_unique<WriteAttributeAsComplex<chip::app::DataModel::List<const chip::CommandId>>>(
+            Id, "accepted-command-list", Attributes::AcceptedCommandList::Id, WriteCommandType::kForceWrite, credsIssuerConfig), //
+        make_unique<WriteAttributeAsComplex<chip::app::DataModel::List<const chip::AttributeId>>>(
+            Id, "attribute-list", Attributes::AttributeList::Id, WriteCommandType::kForceWrite, credsIssuerConfig), //
+        make_unique<WriteAttribute<uint32_t>>(Id, "feature-map", 0, UINT32_MAX, Attributes::FeatureMap::Id,
+                                              WriteCommandType::kForceWrite, credsIssuerConfig), //
+        make_unique<WriteAttribute<uint16_t>>(Id, "cluster-revision", 0, UINT16_MAX, Attributes::ClusterRevision::Id,
+                                              WriteCommandType::kForceWrite, credsIssuerConfig),                                //
+        make_unique<SubscribeAttribute>(Id, credsIssuerConfig),                                                                 //
+        make_unique<SubscribeAttribute>(Id, "mask", Attributes::Mask::Id, credsIssuerConfig),                                   //
+        make_unique<SubscribeAttribute>(Id, "state", Attributes::State::Id, credsIssuerConfig),                                 //
+        make_unique<SubscribeAttribute>(Id, "supported", Attributes::Supported::Id, credsIssuerConfig),                         //
+        make_unique<SubscribeAttribute>(Id, "generated-command-list", Attributes::GeneratedCommandList::Id, credsIssuerConfig), //
+        make_unique<SubscribeAttribute>(Id, "accepted-command-list", Attributes::AcceptedCommandList::Id, credsIssuerConfig),   //
+        make_unique<SubscribeAttribute>(Id, "attribute-list", Attributes::AttributeList::Id, credsIssuerConfig),                //
+        make_unique<SubscribeAttribute>(Id, "feature-map", Attributes::FeatureMap::Id, credsIssuerConfig),                      //
+        make_unique<SubscribeAttribute>(Id, "cluster-revision", Attributes::ClusterRevision::Id, credsIssuerConfig),            //
+        //
+        // Events
+        //
+        make_unique<ReadEvent>(Id, credsIssuerConfig),                                    //
+        make_unique<ReadEvent>(Id, "notify", Events::Notify::Id, credsIssuerConfig),      //
+        make_unique<SubscribeEvent>(Id, credsIssuerConfig),                               //
+        make_unique<SubscribeEvent>(Id, "notify", Events::Notify::Id, credsIssuerConfig), //
     };
 
     commands.RegisterCluster(clusterName, clusterCommands);
@@ -33194,6 +33320,7 @@ void registerClusters(Commands & commands, CredentialIssuerCommands * credsIssue
     registerClusterFreshMideaController(commands, credsIssuerConfig);
     registerClusterFreshWaterHeaterController(commands, credsIssuerConfig);
     registerClusterPhotonTime(commands, credsIssuerConfig);
+    registerClusterFreshWaterHeaterErrorsAlarm(commands, credsIssuerConfig);
     registerClusterUnitTesting(commands, credsIssuerConfig);
     registerClusterFaultInjection(commands, credsIssuerConfig);
     registerClusterSampleMei(commands, credsIssuerConfig);

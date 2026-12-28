@@ -29,7 +29,7 @@
         <define>FRESH_WATER_HEATER_CONTROLLER_CLUSTER</define>
         <client tick="false" init="false">true</client>
         <server tick="false" init="false">true</server>
-        <globalAttribute code="0xFFFD" side="either" value="1"/>
+        <globalAttribute code="0xFFFD" side="either" value="2"/>
         <attribute side="server" code="0x0000" name="ColdWaterTemperature" define="COLD_WATER_TEMPERATURE" type="temperature" default="2000" min="0" max="3500" writable="true">
             <description>ColdWaterTemperature</description>
             <mandatoryConform />
@@ -143,10 +143,7 @@
             <mandatoryConform />
         </attribute>
 
-        <attribute side="server" code="0x001B" name="ErrorCode" define="ERROR_CODE" type="int8u" default="0">
-            <description>Error Code</description>
-            <mandatoryConform />
-        </attribute>
+        <!-- 0x001B was ErrorCode (revision 1): never reuse it. Fresh Water Heater Errors Alarm reports the errors. -->
 
         <attribute side="server" code="0x001C" name="AntiLegionellaState" define="ANTI_LEGIONELLA_STATE" type="AntiLegionellaStateEnum" default="0">
             <description>Anti Legionella State</description>
@@ -155,6 +152,16 @@
 
         <attribute side="server" code="0x001D" name="EnergyReportInterval" define="ENERGY_REPORT_INTERVAL" type="elapsed_s" default="3600" min="60" max="86400" writable="true">
             <description>Energy Report Interval</description>
+            <mandatoryConform />
+        </attribute>
+
+        <attribute side="server" code="0x001E" name="VoltageMinValid" define="VOLTAGE_MIN_VALID" type="int16u" min="80" max="210" isNullable="true">
+            <description>The lowest valid mains voltage, in volts. Null: no lower limit. Set with SetVoltageLimits.</description>
+            <mandatoryConform />
+        </attribute>
+
+        <attribute side="server" code="0x001F" name="VoltageMaxValid" define="VOLTAGE_MAX_VALID" type="int16u" min="120" max="300" isNullable="true">
+            <description>The highest valid mains voltage, in volts. Null: no upper limit. Set with SetVoltageLimits.</description>
             <mandatoryConform />
         </attribute>
 
@@ -170,6 +177,14 @@
             <mandatoryConform/>
         </command>
 
+        <command code="0x02" source="client" name="SetVoltageLimits" optional="false">
+            <description>Sets VoltageMinValid and VoltageMaxValid together. When both are set, the minimum is below the maximum. Both null turns the mains voltage check off.</description>
+            <arg id="0" name="VoltageMinValid" type="int16u" min="80" max="210" isNullable="true"/>
+            <arg id="1" name="VoltageMaxValid" type="int16u" min="120" max="300" isNullable="true"/>
+            <access op="invoke" privilege="administer"/>
+            <mandatoryConform/>
+        </command>
+
         <event code="0x0000" name="AntiLegionellaCycleStarted" priority="info" side="server">
             <description>This event SHALL be generated whenever an Anti-Legionella cycle starts.</description>
         </event>
@@ -178,9 +193,6 @@
             <description>This event SHALL be generated whenever an Anti-Legionella cycle is completed.</description>
             <field id="0" name="Status" type="boolean"/>
         </event>
-        <event side="server" code="0x02" priority="critical" name="NotifyError">
-      <description>This event SHALL be generated when one or more errors change state, and SHALL have these fields: </description>
-      <field id="0" name="Code" type="int8u" default="0"/>
-    </event>
+        <!-- Event 0x02 was NotifyError (revision 1): never reuse it. -->
     </cluster>
 </configurator>
