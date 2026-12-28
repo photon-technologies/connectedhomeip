@@ -127,7 +127,7 @@
             <mandatoryConform/>
         </attribute>
         <attribute side="server" code="0x0017" name="DiagnosticsRehabTimeList" define="DIAGNOSTICS_Rehab_TIME_LIST" type="array" entryType="int32u" length="7" writable="true">
-            <description>Diagnostics Rehab Time List</description>
+            <description>How long, in milliseconds, the cause of a fault must be gone before the fault clears by itself. One entry per fault, E1 to E7. Only the entry of E6 (voltage out of range) is used: E1 to E5 stay until the heater is switched off or restarts, and E7 until the anode change is confirmed.</description>
             <mandatoryConform/>
         </attribute>
         <attribute side="server" code="0x0018" name="RequiresAnodeChange" define="REQUIRES_ANODE_CHANGE" type="boolean" default="0">
