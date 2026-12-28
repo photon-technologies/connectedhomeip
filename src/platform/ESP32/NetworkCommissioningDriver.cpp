@@ -461,33 +461,42 @@ void ESPWiFiDriver::OnScanWiFiNetworkDone()
 
 void ESPWiFiDriver::OnNetworkStatusChange()
 {
-    Network configuredNetwork;
     bool staEnabled = false, staConnected = false;
     VerifyOrReturn(ESP32Utils::IsStationEnabled(staEnabled) == CHIP_NO_ERROR);
     VerifyOrReturn(staEnabled && mpStatusChangeCallback != nullptr);
-    CHIP_ERROR err = GetConfiguredNetwork(configuredNetwork);
-    if (err != CHIP_NO_ERROR)
-    {
-        // Photon: routine network loss, already recorded by the MQTT last-will and the
-        // device presence events.
-        ChipLogProgress(DeviceLayer, "Failed to get configured network when updating network status: %s", err.AsString());
-        return;
-    }
     VerifyOrReturn(ESP32Utils::IsStationConnected(staConnected) == CHIP_NO_ERROR);
     if (staConnected)
     {
+        mDisconnectUnreported = false;
+        Network configuredNetwork;
+        VerifyOrReturn(GetConfiguredNetwork(configuredNetwork) == CHIP_NO_ERROR);
         mpStatusChangeCallback->OnNetworkingStatusChange(
             Status::kSuccess, MakeOptional(ByteSpan(configuredNetwork.networkID, configuredNetwork.networkIDLen)), NullOptional);
         return;
     }
 
+    // Photon: this runs on every station state change, most of them with no new disconnect behind them. Only a
+    // disconnect event brings a reason worth reporting.
+    VerifyOrReturn(mDisconnectUnreported);
+    mDisconnectUnreported = false;
+
+    // Photon: a running ConnectNetwork command reports its own result.
+    VerifyOrReturn(mpConnectCallback == nullptr);
+
+    // Photon: the radio's own configuration tells which network was lost. It is empty after a deliberate disconnect,
+    // and differs from the staged network while a new one waits for ConnectNetwork.
+    wifi_config_t stationConfig;
+    VerifyOrReturn(esp_wifi_get_config(WIFI_IF_STA, &stationConfig) == ESP_OK);
+    ByteSpan stationSsid(stationConfig.sta.ssid,
+                         strnlen(reinterpret_cast<const char *>(stationConfig.sta.ssid), sizeof(stationConfig.sta.ssid)));
+    VerifyOrReturn(!stationSsid.empty() && NetworkMatch(mStagingNetwork, stationSsid));
+
     // The disconnect reason for networking status changes is allowed to have
     // manufacturer-specific values, which is why it's an int32_t, even though
     // we just store a uint16_t value in it.
     int32_t lastDisconnectReason = GetLastDisconnectReason();
-    mpStatusChangeCallback->OnNetworkingStatusChange(
-        Status::kUnknownError, MakeOptional(ByteSpan(configuredNetwork.networkID, configuredNetwork.networkIDLen)),
-        MakeOptional(lastDisconnectReason));
+    mpStatusChangeCallback->OnNetworkingStatusChange(Status::kUnknownError, MakeOptional(stationSsid),
+                                                     MakeOptional(lastDisconnectReason));
 }
 
 void ESPWiFiDriver::ScanNetworks(ByteSpan ssid, WiFiDriver::ScanCallback * callback)
@@ -515,6 +524,7 @@ CHIP_ERROR ESPWiFiDriver::SetLastDisconnectReason(const ChipDeviceEvent * event)
                             event->Platform.ESPSystemEvent.Id == WIFI_EVENT_STA_DISCONNECTED,
                         CHIP_ERROR_INVALID_ARGUMENT);
     mLastDisconnectedReason = event->Platform.ESPSystemEvent.Data.WiFiStaDisconnected.reason;
+    mDisconnectUnreported   = true;
     return CHIP_NO_ERROR;
 }
 

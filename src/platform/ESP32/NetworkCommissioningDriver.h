@@ -165,6 +165,7 @@ private:
     ConnectCallback * mpConnectCallback;
     NetworkStatusChangeCallback * mpStatusChangeCallback = nullptr;
     uint16_t mLastDisconnectedReason;
+    bool mDisconnectUnreported = false;
 };
 
 class ESPEthernetDriver : public EthernetDriver
