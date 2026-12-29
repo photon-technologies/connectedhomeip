@@ -65765,6 +65765,47 @@ public class ChipClusters {
         }}, commandId, commandArgs, timedInvokeTimeoutMs);
     }
 
+    public void getLinkProof(GetLinkProofResponseCallback callback, byte[] nonce) {
+      getLinkProof(callback, nonce, 0);
+    }
+
+    public void getLinkProof(GetLinkProofResponseCallback callback, byte[] nonce, int timedInvokeTimeoutMs) {
+      final long commandId = 4L;
+
+      ArrayList<StructElement> elements = new ArrayList<>();
+      final long nonceFieldID = 0L;
+      BaseTLVType noncetlvValue = new ByteArrayType(nonce);
+      elements.add(new StructElement(nonceFieldID, noncetlvValue));
+
+      StructType commandArgs = new StructType(elements);
+      invoke(new InvokeCallbackImpl(callback) {
+          @Override
+          public void onResponse(StructType invokeStructValue) {
+          final long signatureFieldID = 0L;
+          byte[] signature = null;
+          final long tagFieldID = 1L;
+          byte[] tag = null;
+          for (StructElement element: invokeStructValue.value()) {
+            if (element.contextTagNum() == signatureFieldID) {
+              if (element.value(BaseTLVType.class).type() == TLVType.ByteArray) {
+                ByteArrayType castingValue = element.value(ByteArrayType.class);
+                signature = castingValue.value(byte[].class);
+              }
+            } else if (element.contextTagNum() == tagFieldID) {
+              if (element.value(BaseTLVType.class).type() == TLVType.ByteArray) {
+                ByteArrayType castingValue = element.value(ByteArrayType.class);
+                tag = castingValue.value(byte[].class);
+              }
+            }
+          }
+          callback.onSuccess(signature, tag);
+        }}, commandId, commandArgs, timedInvokeTimeoutMs);
+    }
+
+    public interface GetLinkProofResponseCallback extends BaseClusterCallback {
+      void onSuccess(byte[] signature, byte[] tag);
+    }
+
     public interface MqttConfigAttributeCallback extends BaseAttributeCallback {
       void onSuccess(ChipStructs.PhotonSmartClusterPhotonMQTTStruct value);
     }

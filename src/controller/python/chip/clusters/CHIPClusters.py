@@ -14619,6 +14619,13 @@ class ChipClusters:
                     "params": "PhotonInsightsParamsStruct",
                 },
             },
+            0x00000004: {
+                "commandId": 0x00000004,
+                "commandName": "GetLinkProof",
+                "args": {
+                    "nonce": "bytes",
+                },
+            },
         },
         "attributes": {
             0x00000000: {

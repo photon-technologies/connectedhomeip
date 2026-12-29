@@ -196,5 +196,21 @@
       <mandatoryConform/>
     </command>
 
+    <!-- Lets the cloud link the device to a home as soon as commissioning ends: the signature and the tag cover the
+         nonce, and the fabric and node id of the session the request came on. -->
+    <command source="client" code="0x04" name="GetLinkProof" response="GetLinkProofResponse" optional="true">
+      <description>Asks the device to prove its identity on the accessing fabric. CASE sessions only; the device needs its birth identity.</description>
+      <arg id="0" name="Nonce" type="octet_string" length="32" minLength="32"/>
+      <access op="invoke" privilege="administer"/>
+      <optionalConform/>
+    </command>
+
+    <command source="server" code="0x05" name="GetLinkProofResponse" optional="true" disableDefaultResponse="true">
+      <description>The proof: a DER ECDSA P-384 signature by the birth key, and an HMAC-SHA256 tag with the device secret, over the same message.</description>
+      <arg id="0" name="Signature" type="octet_string" length="104"/>
+      <arg id="1" name="Tag" type="octet_string" length="32" minLength="32"/>
+      <optionalConform/>
+    </command>
+
   </cluster>
 </configurator>

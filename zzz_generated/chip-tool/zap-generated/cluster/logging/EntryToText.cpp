@@ -6652,6 +6652,8 @@ char const * AcceptedCommandIdToText(chip::ClusterId cluster, chip::CommandId id
             return "SetMqttConfig";
         case chip::app::Clusters::PhotonSmart::Commands::SetInsightsParams::Id:
             return "SetInsightsParams";
+        case chip::app::Clusters::PhotonSmart::Commands::GetLinkProof::Id:
+            return "GetLinkProof";
         default:
             return "Unknown";
         }
@@ -7336,6 +7338,15 @@ char const * GeneratedCommandIdToText(chip::ClusterId cluster, chip::CommandId i
             return "ProvisionEndpointResponse";
         case chip::app::Clusters::TlsClientManagement::Commands::FindEndpointResponse::Id:
             return "FindEndpointResponse";
+        default:
+            return "Unknown";
+        }
+    }
+    case chip::app::Clusters::PhotonSmart::Id: {
+        switch (id)
+        {
+        case chip::app::Clusters::PhotonSmart::Commands::GetLinkProofResponse::Id:
+            return "GetLinkProofResponse";
         default:
             return "Unknown";
         }

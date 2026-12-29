@@ -12813,6 +12813,10 @@ NSString * MTRRequestCommandNameForID(MTRClusterIDType clusterID, MTRCommandIDTy
             result = @"SetInsightsParams";
             break;
 
+        case MTRCommandIDTypeClusterPhotonSmartCommandGetLinkProofID:
+            result = @"GetLinkProof";
+            break;
+
         default:
             result = [NSString stringWithFormat:@"<Unknown commandID %u>", commandID];
             break;
@@ -14800,6 +14804,10 @@ NSString * MTRResponseCommandNameForID(MTRClusterIDType clusterID, MTRCommandIDT
     case MTRClusterIDTypePhotonSmartID:
 
         switch (commandID) {
+
+        case MTRCommandIDTypeClusterPhotonSmartCommandGetLinkProofResponseID:
+            result = @"GetLinkProofResponse";
+            break;
 
         default:
             result = [NSString stringWithFormat:@"<Unknown commandID %u>", commandID];

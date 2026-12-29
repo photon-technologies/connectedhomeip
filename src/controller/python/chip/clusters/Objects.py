@@ -53117,6 +53117,40 @@ class PhotonSmart(Cluster):
 
             params: PhotonSmart.Structs.PhotonInsightsParamsStruct = field(default_factory=lambda: PhotonSmart.Structs.PhotonInsightsParamsStruct())
 
+        @dataclass
+        class GetLinkProof(ClusterCommand):
+            cluster_id: typing.ClassVar[int] = 0x15E7FC00
+            command_id: typing.ClassVar[int] = 0x00000004
+            is_client: typing.ClassVar[bool] = True
+            response_type: typing.ClassVar[str] = 'GetLinkProofResponse'
+
+            @ChipUtility.classproperty
+            def descriptor(cls) -> ClusterObjectDescriptor:
+                return ClusterObjectDescriptor(
+                    Fields=[
+                        ClusterObjectFieldDescriptor(Label="nonce", Tag=0, Type=bytes),
+                    ])
+
+            nonce: bytes = b""
+
+        @dataclass
+        class GetLinkProofResponse(ClusterCommand):
+            cluster_id: typing.ClassVar[int] = 0x15E7FC00
+            command_id: typing.ClassVar[int] = 0x00000005
+            is_client: typing.ClassVar[bool] = False
+            response_type: typing.ClassVar[typing.Optional[str]] = None
+
+            @ChipUtility.classproperty
+            def descriptor(cls) -> ClusterObjectDescriptor:
+                return ClusterObjectDescriptor(
+                    Fields=[
+                        ClusterObjectFieldDescriptor(Label="signature", Tag=0, Type=bytes),
+                        ClusterObjectFieldDescriptor(Label="tag", Tag=1, Type=bytes),
+                    ])
+
+            signature: bytes = b""
+            tag: bytes = b""
+
     class Attributes:
         @dataclass
         class DeviceId(ClusterAttributeDescriptor):

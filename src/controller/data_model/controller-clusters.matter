@@ -11421,6 +11421,15 @@ cluster PhotonSmart = 367524864 {
     PhotonInsightsParamsStruct params = 0;
   }
 
+  request struct GetLinkProofRequest {
+    octet_string<32> nonce = 0;
+  }
+
+  response struct GetLinkProofResponse = 5 {
+    octet_string<104> signature = 0;
+    octet_string<32> tag = 1;
+  }
+
   /** This command is used to reboot the device. */
   command access(invoke: administer) Reboot(RebootRequest): DefaultSuccess = 0;
   /** This command is used to initiate factory reset the device. */
@@ -11429,6 +11438,8 @@ cluster PhotonSmart = 367524864 {
   command access(invoke: administer) SetMqttConfig(SetMqttConfigRequest): DefaultSuccess = 2;
   /** Sets the whole InsightsParams. Answered with a status only. */
   command access(invoke: administer) SetInsightsParams(SetInsightsParamsRequest): DefaultSuccess = 3;
+  /** Asks the device to prove its identity on the accessing fabric. CASE sessions only; the device needs its birth identity. */
+  command access(invoke: administer) GetLinkProof(GetLinkProofRequest): GetLinkProofResponse = 4;
 }
 
 /** Attributes and commands for configuring the Fresh Refrigerator Errors alarm. */

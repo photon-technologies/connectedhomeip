@@ -7376,6 +7376,8 @@ typedef NS_ENUM(uint32_t, MTRCommandIDType) {
     MTRCommandIDTypeClusterPhotonSmartCommandFactoryResetID MTR_PROVISIONALLY_AVAILABLE = 0x00000001,
     MTRCommandIDTypeClusterPhotonSmartCommandSetMqttConfigID MTR_PROVISIONALLY_AVAILABLE = 0x00000002,
     MTRCommandIDTypeClusterPhotonSmartCommandSetInsightsParamsID MTR_PROVISIONALLY_AVAILABLE = 0x00000003,
+    MTRCommandIDTypeClusterPhotonSmartCommandGetLinkProofID MTR_PROVISIONALLY_AVAILABLE = 0x00000004,
+    MTRCommandIDTypeClusterPhotonSmartCommandGetLinkProofResponseID MTR_PROVISIONALLY_AVAILABLE = 0x00000005,
 
     // Cluster FreshRefrigeratorErrorsAlarm commands
     MTRCommandIDTypeClusterFreshRefrigeratorErrorsAlarmCommandResetID MTR_PROVISIONALLY_AVAILABLE = 0x00000000,

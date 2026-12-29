@@ -75,6 +75,10 @@ namespace SetInsightsParams {
 inline constexpr DataModel::AcceptedCommandEntry kMetadataEntry(SetInsightsParams::Id, BitFlags<DataModel::CommandQualityFlags>(),
                                                                 Access::Privilege::kAdminister);
 } // namespace SetInsightsParams
+namespace GetLinkProof {
+inline constexpr DataModel::AcceptedCommandEntry kMetadataEntry(GetLinkProof::Id, BitFlags<DataModel::CommandQualityFlags>(),
+                                                                Access::Privilege::kAdminister);
+} // namespace GetLinkProof
 
 } // namespace Commands
 } // namespace PhotonSmart

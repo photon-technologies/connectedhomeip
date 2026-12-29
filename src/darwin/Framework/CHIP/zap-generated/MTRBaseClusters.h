@@ -16542,6 +16542,12 @@ MTR_PROVISIONALLY_AVAILABLE
  * Sets the whole InsightsParams. Answered with a status only.
  */
 - (void)setInsightsParamsWithParams:(MTRPhotonSmartClusterSetInsightsParamsParams *)params completion:(MTRStatusCompletion)completion MTR_PROVISIONALLY_AVAILABLE;
+/**
+ * Command GetLinkProof
+ *
+ * Asks the device to prove its identity on the accessing fabric. CASE sessions only; the device needs its birth identity.
+ */
+- (void)getLinkProofWithParams:(MTRPhotonSmartClusterGetLinkProofParams *)params completion:(void (^)(MTRPhotonSmartClusterGetLinkProofResponseParams * _Nullable data, NSError * _Nullable error))completion MTR_PROVISIONALLY_AVAILABLE;
 
 - (void)readAttributeDeviceIdWithCompletion:(void (^)(NSString * _Nullable value, NSError * _Nullable error))completion MTR_PROVISIONALLY_AVAILABLE;
 - (void)subscribeAttributeDeviceIdWithParams:(MTRSubscribeParams *)params

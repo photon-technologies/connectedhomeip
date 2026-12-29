@@ -46,6 +46,8 @@ import matter.tlv.TlvReader
 import matter.tlv.TlvWriter
 
 class PhotonSmartCluster(private val controller: MatterController, private val endpointId: UShort) {
+  class GetLinkProofResponse(val signature: ByteArray, val tag: ByteArray)
+
   class MqttConfigAttribute(val value: PhotonSmartClusterPhotonMQTTStruct)
 
   sealed class MqttConfigAttributeSubscriptionState {
@@ -186,6 +188,64 @@ class PhotonSmartCluster(private val controller: MatterController, private val e
 
     val response: InvokeResponse = controller.invoke(request)
     logger.log(Level.FINE, "Invoke command succeeded: ${response}")
+  }
+
+  suspend fun getLinkProof(
+    nonce: ByteArray,
+    timedInvokeTimeout: Duration? = null,
+  ): GetLinkProofResponse {
+    val commandId: UInt = 4u
+
+    val tlvWriter = TlvWriter()
+    tlvWriter.startStructure(AnonymousTag)
+
+    val TAG_NONCE_REQ: Int = 0
+    tlvWriter.put(ContextSpecificTag(TAG_NONCE_REQ), nonce)
+    tlvWriter.endStructure()
+
+    val request: InvokeRequest =
+      InvokeRequest(
+        CommandPath(endpointId, clusterId = CLUSTER_ID, commandId),
+        tlvPayload = tlvWriter.getEncoded(),
+        timedRequest = timedInvokeTimeout,
+      )
+
+    val response: InvokeResponse = controller.invoke(request)
+    logger.log(Level.FINE, "Invoke command succeeded: ${response}")
+
+    val tlvReader = TlvReader(response.payload)
+    tlvReader.enterStructure(AnonymousTag)
+    val TAG_SIGNATURE: Int = 0
+    var signature_decoded: ByteArray? = null
+
+    val TAG_TAG: Int = 1
+    var tag_decoded: ByteArray? = null
+
+    while (!tlvReader.isEndOfContainer()) {
+      val tag = tlvReader.peekElement().tag
+
+      if (tag == ContextSpecificTag(TAG_SIGNATURE)) {
+        signature_decoded = tlvReader.getByteArray(tag)
+      }
+
+      if (tag == ContextSpecificTag(TAG_TAG)) {
+        tag_decoded = tlvReader.getByteArray(tag)
+      } else {
+        tlvReader.skipElement()
+      }
+    }
+
+    if (signature_decoded == null) {
+      throw IllegalStateException("signature not found in TLV")
+    }
+
+    if (tag_decoded == null) {
+      throw IllegalStateException("tag not found in TLV")
+    }
+
+    tlvReader.exitContainer()
+
+    return GetLinkProofResponse(signature_decoded, tag_decoded)
   }
 
   suspend fun readDeviceIdAttribute(): String {

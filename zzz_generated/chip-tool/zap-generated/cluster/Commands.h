@@ -17437,6 +17437,7 @@ private:
 | * FactoryReset                                                      |   0x01 |
 | * SetMqttConfig                                                     |   0x02 |
 | * SetInsightsParams                                                 |   0x03 |
+| * GetLinkProof                                                      |   0x04 |
 |------------------------------------------------------------------------------|
 | Attributes:                                                         |        |
 | * DeviceId                                                          | 0x0000 |
@@ -17607,6 +17608,43 @@ public:
 private:
     chip::app::Clusters::PhotonSmart::Commands::SetInsightsParams::Type mRequest;
     TypedComplexArgument<chip::app::Clusters::PhotonSmart::Structs::PhotonInsightsParamsStruct::Type> mComplex_Params;
+};
+
+/*
+ * Command GetLinkProof
+ */
+class PhotonSmartGetLinkProof : public ClusterCommand
+{
+public:
+    PhotonSmartGetLinkProof(CredentialIssuerCommands * credsIssuerConfig) : ClusterCommand("get-link-proof", credsIssuerConfig)
+    {
+        AddArgument("Nonce", &mRequest.nonce);
+        ClusterCommand::AddArguments();
+    }
+
+    CHIP_ERROR SendCommand(chip::DeviceProxy * device, std::vector<chip::EndpointId> endpointIds) override
+    {
+        constexpr chip::ClusterId clusterId = chip::app::Clusters::PhotonSmart::Id;
+        constexpr chip::CommandId commandId = chip::app::Clusters::PhotonSmart::Commands::GetLinkProof::Id;
+
+        ChipLogProgress(chipTool, "Sending cluster (0x%08" PRIX32 ") command (0x%08" PRIX32 ") on endpoint %u", clusterId,
+                        commandId, endpointIds.at(0));
+        return ClusterCommand::SendCommand(device, endpointIds.at(0), clusterId, commandId, mRequest);
+    }
+
+    CHIP_ERROR SendGroupCommand(chip::GroupId groupId, chip::FabricIndex fabricIndex) override
+    {
+        constexpr chip::ClusterId clusterId = chip::app::Clusters::PhotonSmart::Id;
+        constexpr chip::CommandId commandId = chip::app::Clusters::PhotonSmart::Commands::GetLinkProof::Id;
+
+        ChipLogProgress(chipTool, "Sending cluster (0x%08" PRIX32 ") command (0x%08" PRIX32 ") on Group %u", clusterId, commandId,
+                        groupId);
+
+        return ClusterCommand::SendGroupCommand(groupId, fabricIndex, clusterId, commandId, mRequest);
+    }
+
+private:
+    chip::app::Clusters::PhotonSmart::Commands::GetLinkProof::Type mRequest;
 };
 
 /*----------------------------------------------------------------------------*\
@@ -31821,6 +31859,7 @@ void registerClusterPhotonSmart(Commands & commands, CredentialIssuerCommands * 
         make_unique<PhotonSmartFactoryReset>(credsIssuerConfig),      //
         make_unique<PhotonSmartSetMqttConfig>(credsIssuerConfig),     //
         make_unique<PhotonSmartSetInsightsParams>(credsIssuerConfig), //
+        make_unique<PhotonSmartGetLinkProof>(credsIssuerConfig),      //
         //
         // Attributes
         //

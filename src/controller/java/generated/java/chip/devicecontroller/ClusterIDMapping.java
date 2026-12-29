@@ -20483,7 +20483,8 @@ public class ClusterIDMapping {
             Reboot(0L),
             FactoryReset(1L),
             SetMqttConfig(2L),
-            SetInsightsParams(3L),;
+            SetInsightsParams(3L),
+            GetLinkProof(4L),;
             private final long id;
             Command(long id) {
                 this.id = id;
@@ -20563,6 +20564,23 @@ public class ClusterIDMapping {
                     }
                     public static SetInsightsParamsCommandField value(int id) throws NoSuchFieldError {
                         for (SetInsightsParamsCommandField field : SetInsightsParamsCommandField.values()) {
+                        if (field.getID() == id) {
+                            return field;
+                        }
+                        }
+                        throw new NoSuchFieldError();
+                    }
+                }public enum GetLinkProofCommandField {Nonce(0),;
+                    private final int id;
+                    GetLinkProofCommandField(int id) {
+                        this.id = id;
+                    }
+
+                    public int getID() {
+                        return id;
+                    }
+                    public static GetLinkProofCommandField value(int id) throws NoSuchFieldError {
+                        for (GetLinkProofCommandField field : GetLinkProofCommandField.values()) {
                         if (field.getID() == id) {
                             return field;
                         }

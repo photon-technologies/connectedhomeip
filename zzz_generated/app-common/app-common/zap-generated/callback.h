@@ -8470,6 +8470,12 @@ bool emberAfPhotonSmartClusterSetInsightsParamsCallback(
     chip::app::CommandHandler * commandObj, const chip::app::ConcreteCommandPath & commandPath,
     const chip::app::Clusters::PhotonSmart::Commands::SetInsightsParams::DecodableType & commandData);
 /**
+ * @brief Photon Smart Cluster GetLinkProof Command callback (from client)
+ */
+bool emberAfPhotonSmartClusterGetLinkProofCallback(
+    chip::app::CommandHandler * commandObj, const chip::app::ConcreteCommandPath & commandPath,
+    const chip::app::Clusters::PhotonSmart::Commands::GetLinkProof::DecodableType & commandData);
+/**
  * @brief Fresh Refrigerator Errors Alarm Cluster Reset Command callback (from client)
  */
 bool emberAfFreshRefrigeratorErrorsAlarmClusterResetCallback(

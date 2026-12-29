@@ -20942,6 +20942,30 @@ public class ClusterInfoMapping {
     }
   }
 
+
+  public static class DelegatedPhotonSmartClusterGetLinkProofResponseCallback implements ChipClusters.PhotonSmartCluster.GetLinkProofResponseCallback, DelegatedClusterCallback {
+    private ClusterCommandCallback callback;
+    @Override
+    public void setCallbackDelegate(ClusterCommandCallback callback) {
+      this.callback = callback;
+    }
+
+    @Override
+    public void onSuccess(byte[] signature, byte[] tag) {
+      Map<CommandResponseInfo, Object> responseValues = new LinkedHashMap<>();
+
+      CommandResponseInfo signatureResponseValue = new CommandResponseInfo("signature", "byte[]");
+      responseValues.put(signatureResponseValue, signature);
+      CommandResponseInfo tagResponseValue = new CommandResponseInfo("tag", "byte[]");
+      responseValues.put(tagResponseValue, tag);
+      callback.onSuccess(responseValues);
+    }
+
+    @Override
+    public void onError(Exception error) {
+      callback.onFailure(error);
+    }
+  }
   public static class DelegatedPhotonSmartClusterMqttConfigAttributeCallback implements ChipClusters.PhotonSmartCluster.MqttConfigAttributeCallback, DelegatedClusterCallback {
     private ClusterCommandCallback callback;
     @Override
@@ -32203,6 +32227,24 @@ public class ClusterInfoMapping {
         photonSmartsetInsightsParamsCommandParams
     );
     photonSmartClusterInteractionInfoMap.put("setInsightsParams", photonSmartsetInsightsParamsInteractionInfo);
+
+    Map<String, CommandParameterInfo> photonSmartgetLinkProofCommandParams = new LinkedHashMap<String, CommandParameterInfo>();
+
+    CommandParameterInfo photonSmartgetLinkProofnonceCommandParameterInfo = new CommandParameterInfo("nonce", byte[].class, byte[].class);
+    photonSmartgetLinkProofCommandParams.put("nonce",photonSmartgetLinkProofnonceCommandParameterInfo);
+    InteractionInfo photonSmartgetLinkProofInteractionInfo = new InteractionInfo(
+      (cluster, callback, commandArguments) -> {
+        ((ChipClusters.PhotonSmartCluster) cluster)
+          .getLinkProof((ChipClusters.PhotonSmartCluster.GetLinkProofResponseCallback) callback
+           , (byte[])
+             commandArguments.get("nonce")
+
+            );
+        },
+        () -> new DelegatedPhotonSmartClusterGetLinkProofResponseCallback(),
+        photonSmartgetLinkProofCommandParams
+      );
+    photonSmartClusterInteractionInfoMap.put("getLinkProof", photonSmartgetLinkProofInteractionInfo);
 
     commandMap.put("photonSmart", photonSmartClusterInteractionInfoMap);
 

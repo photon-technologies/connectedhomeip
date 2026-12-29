@@ -175237,6 +175237,7 @@ public:
 | * FactoryReset                                                      |   0x01 |
 | * SetMqttConfig                                                     |   0x02 |
 | * SetInsightsParams                                                 |   0x03 |
+| * GetLinkProof                                                      |   0x04 |
 |------------------------------------------------------------------------------|
 | Attributes:                                                         |        |
 | * DeviceId                                                          | 0x0000 |
@@ -175509,6 +175510,65 @@ public:
 private:
     chip::app::Clusters::PhotonSmart::Commands::SetInsightsParams::Type mRequest;
     TypedComplexArgument<chip::app::Clusters::PhotonSmart::Structs::PhotonInsightsParamsStruct::Type> mComplex_Params;
+};
+
+#endif // MTR_ENABLE_PROVISIONAL
+#if MTR_ENABLE_PROVISIONAL
+/*
+ * Command GetLinkProof
+ */
+class PhotonSmartGetLinkProof : public ClusterCommand {
+public:
+    PhotonSmartGetLinkProof()
+        : ClusterCommand("get-link-proof")
+    {
+#if MTR_ENABLE_PROVISIONAL
+        AddArgument("Nonce", &mRequest.nonce);
+#endif // MTR_ENABLE_PROVISIONAL
+        ClusterCommand::AddArguments();
+    }
+
+    CHIP_ERROR SendCommand(MTRBaseDevice * device, chip::EndpointId endpointId) override
+    {
+        constexpr chip::ClusterId clusterId = chip::app::Clusters::PhotonSmart::Id;
+        constexpr chip::CommandId commandId = chip::app::Clusters::PhotonSmart::Commands::GetLinkProof::Id;
+
+        ChipLogProgress(chipTool, "Sending cluster (0x%08" PRIX32 ") command (0x%08" PRIX32 ") on endpoint %u", clusterId, commandId, endpointId);
+
+        dispatch_queue_t callbackQueue = dispatch_queue_create("com.chip.command", DISPATCH_QUEUE_SERIAL_WITH_AUTORELEASE_POOL);
+        __auto_type * cluster = [[MTRBaseClusterPhotonSmart alloc] initWithDevice:device endpointID:@(endpointId) queue:callbackQueue];
+        __auto_type * params = [[MTRPhotonSmartClusterGetLinkProofParams alloc] init];
+        params.timedInvokeTimeoutMs = mTimedInteractionTimeoutMs.HasValue() ? [NSNumber numberWithUnsignedShort:mTimedInteractionTimeoutMs.Value()] : nil;
+#if MTR_ENABLE_PROVISIONAL
+        params.nonce = [NSData dataWithBytes:mRequest.nonce.data() length:mRequest.nonce.size()];
+#endif // MTR_ENABLE_PROVISIONAL
+        uint16_t repeatCount = mRepeatCount.ValueOr(1);
+        uint16_t __block responsesNeeded = repeatCount;
+        while (repeatCount--) {
+            [cluster getLinkProofWithParams:params completion:
+                    ^(MTRPhotonSmartClusterGetLinkProofResponseParams * _Nullable values, NSError * _Nullable error) {
+                        NSLog(@"Values: %@", values);
+                        if (error == nil) {
+                            constexpr chip::CommandId responseId = chip::app::Clusters::PhotonSmart::Commands::GetLinkProofResponse::Id;
+                            RemoteDataModelLogger::LogCommandAsJSON(@(endpointId), @(clusterId), @(responseId), values);
+                        }
+                        responsesNeeded--;
+                        if (error != nil) {
+                            mError = error;
+                            LogNSError("Error", error);
+                            constexpr chip::CommandId responseId = chip::app::Clusters::PhotonSmart::Commands::GetLinkProofResponse::Id;
+                            RemoteDataModelLogger::LogCommandErrorAsJSON(@(endpointId), @(clusterId), @(responseId), error);
+                        }
+                        if (responsesNeeded == 0) {
+                            SetCommandExitStatus(mError);
+                        }
+                    }];
+        }
+        return CHIP_NO_ERROR;
+    }
+
+private:
+    chip::app::Clusters::PhotonSmart::Commands::GetLinkProof::Type mRequest;
 };
 
 #endif // MTR_ENABLE_PROVISIONAL
@@ -210440,6 +210500,9 @@ void registerClusterPhotonSmart(Commands & commands)
 #endif // MTR_ENABLE_PROVISIONAL
 #if MTR_ENABLE_PROVISIONAL
         make_unique<PhotonSmartSetInsightsParams>(), //
+#endif // MTR_ENABLE_PROVISIONAL
+#if MTR_ENABLE_PROVISIONAL
+        make_unique<PhotonSmartGetLinkProof>(), //
 #endif // MTR_ENABLE_PROVISIONAL
         make_unique<ReadAttribute>(Id), //
         make_unique<WriteAttribute>(Id), //
