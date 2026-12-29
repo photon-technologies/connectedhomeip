@@ -386,6 +386,13 @@ After changing a Photon cluster, regenerate and **commit the new untracked files
   Never reuse the two ids. The cluster follows Alarm Base without its Reset feature, so attribute 0x0001 (Latch)
   and command 0x00 (Reset) stay free. Its name and XML file name are those of a deleted cluster on `0x15E7FC06`,
   now Photon Time: do not bring the old file back on a merge.
+- **Wi-Fi disconnect record** (`src/platform/ESP32/NetworkCommissioningDriver.cpp` and `.h`). `LastNetworkingStatus`,
+  `LastNetworkID` and `LastConnectErrorValue` record a disconnect and its reason, once per disconnect, until the
+  reconnect sets them back to Success. Upstream v1.4.2, v1.5 and `master` never record it. Generic: a candidate for
+  an upstream PR.
+- **Link proof** (`photon-smart-cluster.xml`, `PhotonSmart`). Commands 0x04 (`GetLinkProof`) and 0x05
+  (`GetLinkProofResponse`) let the cloud link a device to a home as soon as commissioning ends. The fork holds only
+  the definition and the generated code; the answer belongs in `photon_matter`.
 
 ---
 
