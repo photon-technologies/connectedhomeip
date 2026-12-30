@@ -393,6 +393,12 @@ After changing a Photon cluster, regenerate and **commit the new untracked files
 - **Link proof** (`photon-smart-cluster.xml`, `PhotonSmart`). Commands 0x04 (`GetLinkProof`) and 0x05
   (`GetLinkProofResponse`) let the cloud link a device to a home as soon as commissioning ends. The fork holds only
   the definition and the generated code; the answer belongs in `photon_matter`.
+- **Handshake exchange leak** (`src/protocols/secure_channel/`, `src/app/icd/server/ICDCheckInSender.*`) is upstream's
+  #74348 (`c11ec17c4f`), ported by hand. Without it, each handshake whose final status report fails to send keeps one
+  unauthenticated session, and once all are taken the device answers no new local handshake until it restarts. On a
+  rebase take upstream's version and drop ours. Ours differs only where this base is older: the TCP callbacks stay
+  static functions on `ActiveTCPConnectionState *`, so `ExchangeHolder` does not forward them, and upstream's TCP
+  connection tests are left out.
 
 ---
 

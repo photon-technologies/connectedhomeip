@@ -415,14 +415,14 @@ void TestPASESession::FuzzHandlePBKDFParamRequest(vector<uint8_t> fuzzPBKDFLocal
     pairingAccessory.Init(sessionManager, 0, &delegateAccessory);
 
     // This was done to have an exchange context
-    pairingAccessory.mExchangeCtxt.Emplace(*contextAccessory);
+    pairingAccessory.AdoptExchange(*contextAccessory);
 
     pairingAccessory.mLocalMRPConfig = MakeOptional(LocalMRPConfig);
 
     payloadHeaderAccessory.SetMessageType(Protocols::SecureChannel::MsgType::PBKDFParamRequest);
     pairingAccessory.mNextExpectedMsg.SetValue(Protocols::SecureChannel::MsgType::PBKDFParamRequest);
 
-    pairingAccessory.OnMessageReceived(&pairingAccessory.mExchangeCtxt.Value().Get(), payloadHeaderAccessory, std::move(req));
+    pairingAccessory.OnMessageReceived(pairingAccessory.mExchangeCtxt.Get(), payloadHeaderAccessory, std::move(req));
 
     DrainAndServiceIO();
 }
@@ -466,7 +466,7 @@ void TestPASESession::FuzzHandlePBKDFParamResponse(vector<uint8_t> fuzzPBKDFLoca
     ExchangeContext * contextCommissioner = NewUnauthenticatedExchangeToBob(&pairingCommissioner);
 
     // This was done to have an exchange context
-    pairingCommissioner.mExchangeCtxt.Emplace(*contextCommissioner);
+    pairingCommissioner.AdoptExchange(*contextCommissioner);
 
     ReliableMessageProtocolConfig LocalMRPConfig(System::Clock::Milliseconds32(100), System::Clock::Milliseconds32(200),
                                                  System::Clock::Milliseconds16(4000));
@@ -534,8 +534,7 @@ void TestPASESession::FuzzHandlePBKDFParamResponse(vector<uint8_t> fuzzPBKDFLoca
     payloadHeaderCommissioner.SetMessageType(Protocols::SecureChannel::MsgType::PBKDFParamResponse);
     pairingCommissioner.mNextExpectedMsg.SetValue(Protocols::SecureChannel::MsgType::PBKDFParamResponse);
 
-    pairingCommissioner.OnMessageReceived(&pairingCommissioner.mExchangeCtxt.Value().Get(), payloadHeaderCommissioner,
-                                          std::move(resp));
+    pairingCommissioner.OnMessageReceived(pairingCommissioner.mExchangeCtxt.Get(), payloadHeaderCommissioner, std::move(resp));
 
     DrainAndServiceIO();
 }
@@ -622,7 +621,7 @@ void TestPASESession::FuzzHandlePake1(const uint32_t fuzzedSetupPasscode, const 
     // responder.
     ExchangeContext * contextAccessory = NewUnauthenticatedExchangeToBob(&pairingAccessory);
 
-    pairingAccessory.mExchangeCtxt.Emplace(*contextAccessory);
+    pairingAccessory.AdoptExchange(*contextAccessory);
 
     pairingAccessory.mLocalMRPConfig = MakeOptional(ReliableMessageProtocolConfig(
         System::Clock::Milliseconds32(100), System::Clock::Milliseconds32(200), System::Clock::Milliseconds16(4000)));
@@ -644,7 +643,7 @@ void TestPASESession::FuzzHandlePake1(const uint32_t fuzzedSetupPasscode, const 
     payloadHeaderAccessory.SetMessageType(Protocols::SecureChannel::MsgType::PASE_Pake1);
     pairingAccessory.mNextExpectedMsg.SetValue(Protocols::SecureChannel::MsgType::PASE_Pake1);
 
-    pairingAccessory.OnMessageReceived(&pairingAccessory.mExchangeCtxt.Value().Get(), payloadHeaderAccessory, std::move(msg));
+    pairingAccessory.OnMessageReceived(pairingAccessory.mExchangeCtxt.Get(), payloadHeaderAccessory, std::move(msg));
 
     DrainAndServiceIO();
 }
@@ -700,7 +699,7 @@ void TestPASESession::FuzzHandlePake2(const uint32_t fuzzedSetupPasscode, const 
     ExchangeContext * contextCommissioner = NewUnauthenticatedExchangeToBob(&pairingCommissioner);
 
     // This was done to have an exchange context
-    pairingCommissioner.mExchangeCtxt.Emplace(*contextCommissioner);
+    pairingCommissioner.AdoptExchange(*contextCommissioner);
 
     pairingCommissioner.mLocalMRPConfig = MakeOptional(ReliableMessageProtocolConfig(
         System::Clock::Milliseconds32(100), System::Clock::Milliseconds32(200), System::Clock::Milliseconds16(4000)));
@@ -769,8 +768,7 @@ void TestPASESession::FuzzHandlePake2(const uint32_t fuzzedSetupPasscode, const 
     payloadHeaderCommissioner.SetMessageType(Protocols::SecureChannel::MsgType::PASE_Pake2);
     pairingCommissioner.mNextExpectedMsg.SetValue(Protocols::SecureChannel::MsgType::PASE_Pake2);
 
-    pairingCommissioner.OnMessageReceived(&pairingCommissioner.mExchangeCtxt.Value().Get(), payloadHeaderCommissioner,
-                                          std::move(msg2));
+    pairingCommissioner.OnMessageReceived(pairingCommissioner.mExchangeCtxt.Get(), payloadHeaderCommissioner, std::move(msg2));
 
     DrainAndServiceIO();
 }
@@ -850,7 +848,7 @@ void TestPASESession::FuzzHandlePake3(const uint32_t fuzzedSetupPasscode, const 
     ExchangeContext * contextAccessory = NewUnauthenticatedExchangeToBob(&pairingAccessory);
 
     // This was done to have an exchange context
-    pairingAccessory.mExchangeCtxt.Emplace(*contextAccessory);
+    pairingAccessory.AdoptExchange(*contextAccessory);
 
     pairingAccessory.mLocalMRPConfig = MakeOptional(ReliableMessageProtocolConfig(
         System::Clock::Milliseconds32(100), System::Clock::Milliseconds32(200), System::Clock::Milliseconds16(4000)));
@@ -908,7 +906,7 @@ void TestPASESession::FuzzHandlePake3(const uint32_t fuzzedSetupPasscode, const 
     payloadHeaderAccessory.SetMessageType(Protocols::SecureChannel::MsgType::PASE_Pake3);
     pairingAccessory.mNextExpectedMsg.SetValue(Protocols::SecureChannel::MsgType::PASE_Pake3);
 
-    pairingAccessory.OnMessageReceived(&pairingAccessory.mExchangeCtxt.Value().Get(), payloadHeaderAccessory, std::move(msg3));
+    pairingAccessory.OnMessageReceived(pairingAccessory.mExchangeCtxt.Get(), payloadHeaderAccessory, std::move(msg3));
 
     DrainAndServiceIO();
 }
