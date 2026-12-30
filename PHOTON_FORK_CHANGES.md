@@ -399,6 +399,12 @@ After changing a Photon cluster, regenerate and **commit the new untracked files
   rebase take upstream's version and drop ours. Ours differs only where this base is older: the TCP callbacks stay
   static functions on `ActiveTCPConnectionState *`, so `ExchangeHolder` does not forward them, and upstream's TCP
   connection tests are left out.
+- **Session resumption index overflow** (`src/protocols/secure_channel/DefaultSessionResumptionStorage.cpp`) is upstream's
+  #75052. Without it, a full index whose eviction write fails gets one entry past its end, and the over-full index is
+  then saved. On a rebase take upstream's version; only the test differs, because this base has no write patterns for
+  poison keys.
+- **Android read and subscribe without a session** (`src/controller/java/AndroidInteractionClient.cpp`) is upstream's
+  #75509, unchanged. Without it, a session that is evicted before the call aborts the app.
 
 ---
 
