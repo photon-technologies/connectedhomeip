@@ -151,7 +151,8 @@
         "fresh-refrigerator-errors.xml",
         "photon-smart-cluster.xml",
         "photon-time-cluster.xml",
-        "fresh-water-heater-controller-cluster.xml"
+        "fresh-water-heater-controller-cluster.xml",
+        "fresh-water-heater-errors.xml"
     ],
     "manufacturersXml": "./data-model/manufacturers.xml",
     "options": {

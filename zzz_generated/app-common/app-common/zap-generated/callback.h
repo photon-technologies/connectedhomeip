@@ -1467,6 +1467,16 @@ void emberAfPhotonTimeClusterShutdownCallback(chip::EndpointId endpoint);
 /**
  * @param endpoint    Endpoint that is being initialized
  */
+void emberAfFreshWaterHeaterErrorsAlarmClusterInitCallback(chip::EndpointId endpoint);
+
+/**
+ * @param endpoint    Endpoint that is being shutdown
+ */
+void emberAfFreshWaterHeaterErrorsAlarmClusterShutdownCallback(chip::EndpointId endpoint);
+
+/**
+ * @param endpoint    Endpoint that is being initialized
+ */
 void emberAfUnitTestingClusterInitCallback(chip::EndpointId endpoint);
 
 /**
@@ -7019,6 +7029,44 @@ MatterPhotonTimeClusterServerPreAttributeChangedCallback(const chip::app::Concre
 void emberAfPhotonTimeClusterServerTickCallback(chip::EndpointId endpoint);
 
 //
+// Fresh Water Heater Errors Alarm Cluster
+//
+
+/**
+ * @param endpoint    Endpoint that is being initialized
+ */
+void emberAfFreshWaterHeaterErrorsAlarmClusterServerInitCallback(chip::EndpointId endpoint);
+
+/**
+ * @param endpoint    Endpoint that is being shutdown
+ */
+void MatterFreshWaterHeaterErrorsAlarmClusterServerShutdownCallback(chip::EndpointId endpoint);
+
+/**
+ * @param endpoint    Endpoint that is being initialized
+ */
+void emberAfFreshWaterHeaterErrorsAlarmClusterClientInitCallback(chip::EndpointId endpoint);
+
+/**
+ * @param attributePath Concrete attribute path that changed
+ */
+void MatterFreshWaterHeaterErrorsAlarmClusterServerAttributeChangedCallback(const chip::app::ConcreteAttributePath & attributePath);
+
+/**
+ * @param attributePath Concrete attribute path to be changed
+ * @param attributeType Attribute type
+ * @param size          Attribute size
+ * @param value         Attribute value
+ */
+chip::Protocols::InteractionModel::Status MatterFreshWaterHeaterErrorsAlarmClusterServerPreAttributeChangedCallback(
+    const chip::app::ConcreteAttributePath & attributePath, EmberAfAttributeType attributeType, uint16_t size, uint8_t * value);
+
+/**
+ * @param endpoint  Endpoint that is being served
+ */
+void emberAfFreshWaterHeaterErrorsAlarmClusterServerTickCallback(chip::EndpointId endpoint);
+
+//
 // Unit Testing Cluster
 //
 
@@ -8422,6 +8470,12 @@ bool emberAfPhotonSmartClusterSetInsightsParamsCallback(
     chip::app::CommandHandler * commandObj, const chip::app::ConcreteCommandPath & commandPath,
     const chip::app::Clusters::PhotonSmart::Commands::SetInsightsParams::DecodableType & commandData);
 /**
+ * @brief Photon Smart Cluster GetLinkProof Command callback (from client)
+ */
+bool emberAfPhotonSmartClusterGetLinkProofCallback(
+    chip::app::CommandHandler * commandObj, const chip::app::ConcreteCommandPath & commandPath,
+    const chip::app::Clusters::PhotonSmart::Commands::GetLinkProof::DecodableType & commandData);
+/**
  * @brief Fresh Refrigerator Errors Alarm Cluster Reset Command callback (from client)
  */
 bool emberAfFreshRefrigeratorErrorsAlarmClusterResetCallback(
@@ -8463,6 +8517,12 @@ bool emberAfFreshWaterHeaterControllerClusterAnodeChangeRequestCallback(
 bool emberAfFreshWaterHeaterControllerClusterAnodeChangeConfirmedCallback(
     chip::app::CommandHandler * commandObj, const chip::app::ConcreteCommandPath & commandPath,
     const chip::app::Clusters::FreshWaterHeaterController::Commands::AnodeChangeConfirmed::DecodableType & commandData);
+/**
+ * @brief Fresh Water Heater Controller Cluster SetVoltageLimits Command callback (from client)
+ */
+bool emberAfFreshWaterHeaterControllerClusterSetVoltageLimitsCallback(
+    chip::app::CommandHandler * commandObj, const chip::app::ConcreteCommandPath & commandPath,
+    const chip::app::Clusters::FreshWaterHeaterController::Commands::SetVoltageLimits::DecodableType & commandData);
 /**
  * @brief Photon Time Cluster SetTimeZone Command callback (from client)
  */

@@ -57,6 +57,11 @@ struct Type;
 struct DecodableType;
 } // namespace AnodeChangeConfirmed
 
+namespace SetVoltageLimits {
+struct Type;
+struct DecodableType;
+} // namespace SetVoltageLimits
+
 } // namespace Commands
 
 namespace Commands {
@@ -118,6 +123,43 @@ public:
     CHIP_ERROR Decode(TLV::TLVReader & reader);
 };
 }; // namespace AnodeChangeConfirmed
+namespace SetVoltageLimits {
+enum class Fields : uint8_t
+{
+    kVoltageMinValid = 0,
+    kVoltageMaxValid = 1,
+};
+
+struct Type
+{
+public:
+    // Use GetCommandId instead of commandId directly to avoid naming conflict with CommandIdentification in ExecutionOfACommand
+    static constexpr CommandId GetCommandId() { return Commands::SetVoltageLimits::Id; }
+    static constexpr ClusterId GetClusterId() { return Clusters::FreshWaterHeaterController::Id; }
+
+    DataModel::Nullable<uint16_t> voltageMinValid;
+    DataModel::Nullable<uint16_t> voltageMaxValid;
+
+    CHIP_ERROR Encode(TLV::TLVWriter & aWriter, TLV::Tag aTag) const;
+
+    using ResponseType = DataModel::NullObjectType;
+
+    static constexpr bool MustUseTimedInvoke() { return false; }
+};
+
+struct DecodableType
+{
+public:
+    static constexpr CommandId GetCommandId() { return Commands::SetVoltageLimits::Id; }
+    static constexpr ClusterId GetClusterId() { return Clusters::FreshWaterHeaterController::Id; }
+    static constexpr bool kIsFabricScoped = false;
+
+    DataModel::Nullable<uint16_t> voltageMinValid;
+    DataModel::Nullable<uint16_t> voltageMaxValid;
+
+    CHIP_ERROR Decode(TLV::TLVReader & reader);
+};
+}; // namespace SetVoltageLimits
 } // namespace Commands
 } // namespace FreshWaterHeaterController
 } // namespace Clusters

@@ -16,7 +16,7 @@ namespace app {
 namespace Clusters {
 namespace FreshWaterHeaterController {
 
-inline constexpr uint32_t kRevision = 1;
+inline constexpr uint32_t kRevision = 2;
 
 namespace Attributes {
 namespace ColdWaterTemperature {
@@ -137,10 +137,6 @@ inline constexpr DataModel::AttributeEntry kMetadataEntry(CurrentBoostModeSetpoi
                                                           BitFlags<DataModel::AttributeQualityFlags>(), Access::Privilege::kView,
                                                           std::nullopt);
 } // namespace CurrentBoostModeSetpoint
-namespace ErrorCode {
-inline constexpr DataModel::AttributeEntry kMetadataEntry(ErrorCode::Id, BitFlags<DataModel::AttributeQualityFlags>(),
-                                                          Access::Privilege::kView, std::nullopt);
-} // namespace ErrorCode
 namespace AntiLegionellaState {
 inline constexpr DataModel::AttributeEntry kMetadataEntry(AntiLegionellaState::Id, BitFlags<DataModel::AttributeQualityFlags>(),
                                                           Access::Privilege::kView, std::nullopt);
@@ -149,6 +145,14 @@ namespace EnergyReportInterval {
 inline constexpr DataModel::AttributeEntry kMetadataEntry(EnergyReportInterval::Id, BitFlags<DataModel::AttributeQualityFlags>(),
                                                           Access::Privilege::kView, Access::Privilege::kOperate);
 } // namespace EnergyReportInterval
+namespace VoltageMinValid {
+inline constexpr DataModel::AttributeEntry kMetadataEntry(VoltageMinValid::Id, BitFlags<DataModel::AttributeQualityFlags>(),
+                                                          Access::Privilege::kView, std::nullopt);
+} // namespace VoltageMinValid
+namespace VoltageMaxValid {
+inline constexpr DataModel::AttributeEntry kMetadataEntry(VoltageMaxValid::Id, BitFlags<DataModel::AttributeQualityFlags>(),
+                                                          Access::Privilege::kView, std::nullopt);
+} // namespace VoltageMaxValid
 
 } // namespace Attributes
 
@@ -161,6 +165,10 @@ namespace AnodeChangeConfirmed {
 inline constexpr DataModel::AcceptedCommandEntry
     kMetadataEntry(AnodeChangeConfirmed::Id, BitFlags<DataModel::CommandQualityFlags>(), Access::Privilege::kAdminister);
 } // namespace AnodeChangeConfirmed
+namespace SetVoltageLimits {
+inline constexpr DataModel::AcceptedCommandEntry kMetadataEntry(SetVoltageLimits::Id, BitFlags<DataModel::CommandQualityFlags>(),
+                                                                Access::Privilege::kAdminister);
+} // namespace SetVoltageLimits
 
 } // namespace Commands
 } // namespace FreshWaterHeaterController

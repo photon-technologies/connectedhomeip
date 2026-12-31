@@ -381,6 +381,31 @@ After changing a Photon cluster, regenerate and **commit the new untracked files
   ERROR ("Real time unavailable"). "Failed to retrieve Last Known Good UTC Time" stays an ERROR. Generic: a
   candidate for an upstream PR.
 
+- **Water heater errors** (`fresh-water-heater-errors.xml`, `0x15E7FC09`). This cluster replaces attribute 0x001B
+  (`ErrorCode`) and event 0x02 (`NotifyError`) of `FreshWaterHeaterController`, which is revision 2 without them.
+  Never reuse the two ids. The cluster follows Alarm Base without its Reset feature, so attribute 0x0001 (Latch)
+  and command 0x00 (Reset) stay free. Its name and XML file name are those of a deleted cluster on `0x15E7FC06`,
+  now Photon Time: do not bring the old file back on a merge.
+- **Wi-Fi disconnect record** (`src/platform/ESP32/NetworkCommissioningDriver.cpp` and `.h`). `LastNetworkingStatus`,
+  `LastNetworkID` and `LastConnectErrorValue` record a disconnect and its reason, once per disconnect, until the
+  reconnect sets them back to Success. Upstream v1.4.2, v1.5 and `master` never record it. Generic: a candidate for
+  an upstream PR.
+- **Link proof** (`photon-smart-cluster.xml`, `PhotonSmart`). Commands 0x04 (`GetLinkProof`) and 0x05
+  (`GetLinkProofResponse`) let the cloud link a device to a home as soon as commissioning ends. The fork holds only
+  the definition and the generated code; the answer belongs in `photon_matter`.
+- **Handshake exchange leak** (`src/protocols/secure_channel/`, `src/app/icd/server/ICDCheckInSender.*`) is upstream's
+  #74348 (`c11ec17c4f`), ported by hand. Without it, each handshake whose final status report fails to send keeps one
+  unauthenticated session, and once all are taken the device answers no new local handshake until it restarts. On a
+  rebase take upstream's version and drop ours. Ours differs only where this base is older: the TCP callbacks stay
+  static functions on `ActiveTCPConnectionState *`, so `ExchangeHolder` does not forward them, and upstream's TCP
+  connection tests are left out.
+- **Session resumption index overflow** (`src/protocols/secure_channel/DefaultSessionResumptionStorage.cpp`) is upstream's
+  #75052. Without it, a full index whose eviction write fails gets one entry past its end, and the over-full index is
+  then saved. On a rebase take upstream's version; only the test differs, because this base has no write patterns for
+  poison keys.
+- **Android read and subscribe without a session** (`src/controller/java/AndroidInteractionClient.cpp`) is upstream's
+  #75509, unchanged. Without it, a session that is evicted before the call aborts the app.
+
 ---
 
 ## Category C — Incidental, not real changes (ignore / revert on rebase)

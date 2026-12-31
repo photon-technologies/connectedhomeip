@@ -371,18 +371,6 @@ struct TypeInfo
     static constexpr bool MustUseTimedWrite() { return false; }
 };
 } // namespace CurrentBoostModeSetpoint
-namespace ErrorCode {
-struct TypeInfo
-{
-    using Type             = uint8_t;
-    using DecodableType    = uint8_t;
-    using DecodableArgType = uint8_t;
-
-    static constexpr ClusterId GetClusterId() { return Clusters::FreshWaterHeaterController::Id; }
-    static constexpr AttributeId GetAttributeId() { return Attributes::ErrorCode::Id; }
-    static constexpr bool MustUseTimedWrite() { return false; }
-};
-} // namespace ErrorCode
 namespace AntiLegionellaState {
 struct TypeInfo
 {
@@ -407,6 +395,30 @@ struct TypeInfo
     static constexpr bool MustUseTimedWrite() { return false; }
 };
 } // namespace EnergyReportInterval
+namespace VoltageMinValid {
+struct TypeInfo
+{
+    using Type             = chip::app::DataModel::Nullable<uint16_t>;
+    using DecodableType    = chip::app::DataModel::Nullable<uint16_t>;
+    using DecodableArgType = const chip::app::DataModel::Nullable<uint16_t> &;
+
+    static constexpr ClusterId GetClusterId() { return Clusters::FreshWaterHeaterController::Id; }
+    static constexpr AttributeId GetAttributeId() { return Attributes::VoltageMinValid::Id; }
+    static constexpr bool MustUseTimedWrite() { return false; }
+};
+} // namespace VoltageMinValid
+namespace VoltageMaxValid {
+struct TypeInfo
+{
+    using Type             = chip::app::DataModel::Nullable<uint16_t>;
+    using DecodableType    = chip::app::DataModel::Nullable<uint16_t>;
+    using DecodableArgType = const chip::app::DataModel::Nullable<uint16_t> &;
+
+    static constexpr ClusterId GetClusterId() { return Clusters::FreshWaterHeaterController::Id; }
+    static constexpr AttributeId GetAttributeId() { return Attributes::VoltageMaxValid::Id; }
+    static constexpr bool MustUseTimedWrite() { return false; }
+};
+} // namespace VoltageMaxValid
 namespace GeneratedCommandList {
 struct TypeInfo : public Clusters::Globals::Attributes::GeneratedCommandList::TypeInfo
 {
@@ -475,10 +487,11 @@ struct TypeInfo
         Attributes::RequiresAnodeChange::TypeInfo::DecodableType requiresAnodeChange = static_cast<bool>(0);
         Attributes::MaximumBoostTime::TypeInfo::DecodableType maximumBoostTime       = static_cast<uint32_t>(0);
         Attributes::CurrentBoostModeSetpoint::TypeInfo::DecodableType currentBoostModeSetpoint;
-        Attributes::ErrorCode::TypeInfo::DecodableType errorCode = static_cast<uint8_t>(0);
         Attributes::AntiLegionellaState::TypeInfo::DecodableType antiLegionellaState =
             static_cast<chip::app::Clusters::FreshWaterHeaterController::AntiLegionellaStateEnum>(0);
         Attributes::EnergyReportInterval::TypeInfo::DecodableType energyReportInterval = static_cast<uint32_t>(0);
+        Attributes::VoltageMinValid::TypeInfo::DecodableType voltageMinValid;
+        Attributes::VoltageMaxValid::TypeInfo::DecodableType voltageMaxValid;
         Attributes::GeneratedCommandList::TypeInfo::DecodableType generatedCommandList;
         Attributes::AcceptedCommandList::TypeInfo::DecodableType acceptedCommandList;
         Attributes::AttributeList::TypeInfo::DecodableType attributeList;

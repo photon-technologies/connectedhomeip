@@ -22,34 +22,48 @@ import matter.tlv.Tag
 import matter.tlv.TlvReader
 import matter.tlv.TlvWriter
 
-class FreshWaterHeaterControllerClusterNotifyErrorEvent(val code: UByte) {
+class FreshWaterHeaterErrorsAlarmClusterNotifyEvent(
+  val active: UInt,
+  val inactive: UInt,
+  val state: UInt,
+  val mask: UInt,
+) {
   override fun toString(): String = buildString {
-    append("FreshWaterHeaterControllerClusterNotifyErrorEvent {\n")
-    append("\tcode : $code\n")
+    append("FreshWaterHeaterErrorsAlarmClusterNotifyEvent {\n")
+    append("\tactive : $active\n")
+    append("\tinactive : $inactive\n")
+    append("\tstate : $state\n")
+    append("\tmask : $mask\n")
     append("}\n")
   }
 
   fun toTlv(tlvTag: Tag, tlvWriter: TlvWriter) {
     tlvWriter.apply {
       startStructure(tlvTag)
-      put(ContextSpecificTag(TAG_CODE), code)
+      put(ContextSpecificTag(TAG_ACTIVE), active)
+      put(ContextSpecificTag(TAG_INACTIVE), inactive)
+      put(ContextSpecificTag(TAG_STATE), state)
+      put(ContextSpecificTag(TAG_MASK), mask)
       endStructure()
     }
   }
 
   companion object {
-    private const val TAG_CODE = 0
+    private const val TAG_ACTIVE = 0
+    private const val TAG_INACTIVE = 1
+    private const val TAG_STATE = 2
+    private const val TAG_MASK = 3
 
-    fun fromTlv(
-      tlvTag: Tag,
-      tlvReader: TlvReader,
-    ): FreshWaterHeaterControllerClusterNotifyErrorEvent {
+    fun fromTlv(tlvTag: Tag, tlvReader: TlvReader): FreshWaterHeaterErrorsAlarmClusterNotifyEvent {
       tlvReader.enterStructure(tlvTag)
-      val code = tlvReader.getUByte(ContextSpecificTag(TAG_CODE))
+      val active = tlvReader.getUInt(ContextSpecificTag(TAG_ACTIVE))
+      val inactive = tlvReader.getUInt(ContextSpecificTag(TAG_INACTIVE))
+      val state = tlvReader.getUInt(ContextSpecificTag(TAG_STATE))
+      val mask = tlvReader.getUInt(ContextSpecificTag(TAG_MASK))
 
       tlvReader.exitContainer()
 
-      return FreshWaterHeaterControllerClusterNotifyErrorEvent(code)
+      return FreshWaterHeaterErrorsAlarmClusterNotifyEvent(active, inactive, state, mask)
     }
   }
 }

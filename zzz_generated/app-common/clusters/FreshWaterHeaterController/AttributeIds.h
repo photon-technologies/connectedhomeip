@@ -120,10 +120,6 @@ namespace CurrentBoostModeSetpoint {
 inline constexpr AttributeId Id = 0x0000001A;
 } // namespace CurrentBoostModeSetpoint
 
-namespace ErrorCode {
-inline constexpr AttributeId Id = 0x0000001B;
-} // namespace ErrorCode
-
 namespace AntiLegionellaState {
 inline constexpr AttributeId Id = 0x0000001C;
 } // namespace AntiLegionellaState
@@ -131,6 +127,14 @@ inline constexpr AttributeId Id = 0x0000001C;
 namespace EnergyReportInterval {
 inline constexpr AttributeId Id = 0x0000001D;
 } // namespace EnergyReportInterval
+
+namespace VoltageMinValid {
+inline constexpr AttributeId Id = 0x0000001E;
+} // namespace VoltageMinValid
+
+namespace VoltageMaxValid {
+inline constexpr AttributeId Id = 0x0000001F;
+} // namespace VoltageMaxValid
 
 namespace GeneratedCommandList {
 inline constexpr AttributeId Id = Globals::Attributes::GeneratedCommandList::Id;

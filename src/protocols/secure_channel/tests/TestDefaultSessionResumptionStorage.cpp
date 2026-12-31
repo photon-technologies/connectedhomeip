@@ -19,7 +19,9 @@
 
 #include <lib/core/StringBuilderAdapters.h>
 #include <lib/support/CodeUtils.h>
+#include <lib/support/DefaultStorageKeyAllocator.h>
 #include <lib/support/TestPersistentStorageDelegate.h>
+#include <lib/support/tests/ExtraPwTestMacros.h>
 
 // DefaultSessionResumptionStorage is a partial implementation.
 // Use SimpleSessionResumptionStorage, which extends it, to test.
@@ -387,4 +389,136 @@ TEST(TestDefaultSessionResumptionStorage, TestDeleteAll)
             }
         }
     }
+}
+
+namespace {
+
+// Reports a successful index write without persisting it, so the index read back after an
+// eviction is still full.
+class SessionResumptionStorageWithStuckIndex : public chip::SimpleSessionResumptionStorage
+{
+public:
+    CHIP_ERROR SaveIndex(const SessionIndex & index) override
+    {
+        return mDropIndexWrites ? CHIP_NO_ERROR : chip::SimpleSessionResumptionStorage::SaveIndex(index);
+    }
+    bool mDropIndexWrites = false;
+};
+
+// Rejects the next write of the index record; every other write succeeds.
+class StorageFailingOneIndexWrite : public chip::TestPersistentStorageDelegate
+{
+public:
+    CHIP_ERROR SyncSetKeyValue(const char * key, const void * value, uint16_t size) override
+    {
+        if (mFailNextIndexWrite && strcmp(key, chip::DefaultStorageKeyAllocator::SessionResumptionIndex().KeyName()) == 0)
+        {
+            mFailNextIndexWrite = false;
+            return CHIP_ERROR_PERSISTED_STORAGE_FAILED;
+        }
+        return chip::TestPersistentStorageDelegate::SyncSetKeyValue(key, value, size);
+    }
+    bool mFailNextIndexWrite = false;
+};
+
+constexpr chip::FabricIndex kFabricIndex = 1;
+
+// Constant product inside a CHIPConfig.h macro; cannot widen at the use site.
+// NOLINTNEXTLINE(bugprone-implicit-widening-of-multiplication-result)
+constexpr size_t kCacheSize = CHIP_CONFIG_CASE_SESSION_RESUME_CACHE_SIZE;
+
+chip::ScopedNodeId MakeNode(size_t i)
+{
+    return chip::ScopedNodeId(static_cast<chip::NodeId>(0x1000 + i), kFabricIndex);
+}
+
+struct ResumptionIds
+{
+    ResumptionIds()
+    {
+        for (size_t i = 0; i < MATTER_ARRAY_SIZE(ids); ++i)
+        {
+            ids[i].fill(0xA5);
+            ids[i][0] = static_cast<uint8_t>(i & 0xFF);
+            ids[i][1] = static_cast<uint8_t>((i >> 8) & 0xFF);
+        }
+    }
+    chip::SessionResumptionStorage::ResumptionIdStorage ids[kCacheSize + 2];
+};
+
+void FillCache(chip::SimpleSessionResumptionStorage & sessionStorage, const ResumptionIds & resumptionIds,
+               const chip::Crypto::P256ECDHDerivedSecret & sharedSecret)
+{
+    for (size_t i = 0; i < kCacheSize; ++i)
+    {
+        ASSERT_SUCCESS(sessionStorage.Save(MakeNode(i), resumptionIds.ids[i], sharedSecret, chip::CATValues{}));
+    }
+    chip::DefaultSessionResumptionStorage::SessionIndex index;
+    ASSERT_SUCCESS(sessionStorage.LoadIndex(index));
+    ASSERT_EQ(index.mSize, kCacheSize);
+}
+
+} // namespace
+
+TEST(TestDefaultSessionResumptionStorage, TestSaveIntoFullCacheWhenEvictionIndexWriteFails)
+{
+    chip::SimpleSessionResumptionStorage sessionStorage;
+    StorageFailingOneIndexWrite storage;
+    ASSERT_SUCCESS(sessionStorage.Init(&storage));
+    chip::Crypto::P256ECDHDerivedSecret sharedSecret;
+    ASSERT_SUCCESS(sharedSecret.SetLength(sharedSecret.Capacity()));
+    ASSERT_SUCCESS(chip::Crypto::DRBG_get_bytes(sharedSecret.Bytes(), sharedSecret.Length()));
+    ResumptionIds resumptionIds;
+    FillCache(sessionStorage, resumptionIds, sharedSecret);
+
+    // The first index write is the eviction rewrite.
+    storage.mFailNextIndexWrite = true;
+    const chip::ScopedNodeId newNode = MakeNode(kCacheSize);
+    EXPECT_EQ(sessionStorage.Save(newNode, resumptionIds.ids[kCacheSize], sharedSecret, chip::CATValues{}), CHIP_ERROR_INTERNAL);
+    EXPECT_FALSE(storage.mFailNextIndexWrite);
+
+    chip::DefaultSessionResumptionStorage::SessionIndex index;
+    ASSERT_SUCCESS(sessionStorage.LoadIndex(index));
+    EXPECT_EQ(index.mSize, kCacheSize);
+
+    // The failed save must not leave a resumable record behind.
+    chip::ScopedNodeId outNode;
+    chip::SessionResumptionStorage::ResumptionIdStorage outResumptionId;
+    chip::Crypto::P256ECDHDerivedSecret outSecret;
+    chip::CATValues outCats;
+    EXPECT_NE(sessionStorage.FindByResumptionId(resumptionIds.ids[kCacheSize], outNode, outSecret, outCats), CHIP_NO_ERROR);
+    EXPECT_NE(sessionStorage.FindByScopedNodeId(newNode, outResumptionId, outSecret, outCats), CHIP_NO_ERROR);
+
+    // Storage keeps working once the write fault clears.
+    const chip::ScopedNodeId laterNode = MakeNode(kCacheSize + 1);
+    ASSERT_SUCCESS(sessionStorage.Save(laterNode, resumptionIds.ids[kCacheSize + 1], sharedSecret, chip::CATValues{}));
+    EXPECT_SUCCESS(sessionStorage.FindByResumptionId(resumptionIds.ids[kCacheSize + 1], outNode, outSecret, outCats));
+    EXPECT_EQ(outNode, laterNode);
+    EXPECT_NE(sessionStorage.FindByScopedNodeId(MakeNode(0), outResumptionId, outSecret, outCats), CHIP_NO_ERROR);
+}
+
+TEST(TestDefaultSessionResumptionStorage, TestSaveIntoFullCacheWhenEvictionDoesNotShrinkIndex)
+{
+    SessionResumptionStorageWithStuckIndex sessionStorage;
+    chip::TestPersistentStorageDelegate storage;
+    ASSERT_SUCCESS(sessionStorage.Init(&storage));
+    chip::Crypto::P256ECDHDerivedSecret sharedSecret;
+    ASSERT_SUCCESS(sharedSecret.SetLength(sharedSecret.Capacity()));
+    ResumptionIds resumptionIds;
+    FillCache(sessionStorage, resumptionIds, sharedSecret);
+
+    const chip::ScopedNodeId newNode = MakeNode(kCacheSize);
+    sessionStorage.mDropIndexWrites  = true;
+    EXPECT_EQ(sessionStorage.Save(newNode, resumptionIds.ids[kCacheSize], sharedSecret, chip::CATValues{}), CHIP_ERROR_INTERNAL);
+    sessionStorage.mDropIndexWrites = false;
+
+    chip::DefaultSessionResumptionStorage::SessionIndex index;
+    ASSERT_SUCCESS(sessionStorage.LoadIndex(index));
+    EXPECT_EQ(index.mSize, kCacheSize);
+    chip::ScopedNodeId outNode;
+    chip::Crypto::P256ECDHDerivedSecret outSecret;
+    chip::CATValues outCats;
+    EXPECT_NE(sessionStorage.FindByResumptionId(resumptionIds.ids[kCacheSize], outNode, outSecret, outCats), CHIP_NO_ERROR);
+    chip::SessionResumptionStorage::ResumptionIdStorage outResumptionId;
+    EXPECT_NE(sessionStorage.FindByScopedNodeId(newNode, outResumptionId, outSecret, outCats), CHIP_NO_ERROR);
 }

@@ -2722,6 +2722,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+@interface MTRPhotonSmartClusterGetLinkProofParams (InternalMethods)
+
+- (NSDictionary<NSString *, id> * _Nullable)_encodeAsDataValue:(NSError * __autoreleasing *)error;
+
+@end
+
+@interface MTRPhotonSmartClusterGetLinkProofResponseParams (InternalMethods)
+
+- (CHIP_ERROR)_setFieldsFromDecodableStruct:(const chip::app::Clusters::PhotonSmart::Commands::GetLinkProofResponse::DecodableType &)decodableStruct;
+
+@end
+
 @interface MTRFreshRefrigeratorErrorsAlarmClusterResetParams (InternalMethods)
 
 - (NSDictionary<NSString *, id> * _Nullable)_encodeAsDataValue:(NSError * __autoreleasing *)error;
@@ -2759,6 +2771,12 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @interface MTRFreshWaterHeaterControllerClusterAnodeChangeConfirmedParams (InternalMethods)
+
+- (NSDictionary<NSString *, id> * _Nullable)_encodeAsDataValue:(NSError * __autoreleasing *)error;
+
+@end
+
+@interface MTRFreshWaterHeaterControllerClusterSetVoltageLimitsParams (InternalMethods)
 
 - (NSDictionary<NSString *, id> * _Nullable)_encodeAsDataValue:(NSError * __autoreleasing *)error;
 

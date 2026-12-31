@@ -223,6 +223,7 @@ typedef NS_ENUM(uint32_t, MTRClusterIDType) {
     MTRClusterIDTypeFreshMideaControllerID MTR_PROVISIONALLY_AVAILABLE = 0x15E7FC04,
     MTRClusterIDTypeFreshWaterHeaterControllerID MTR_PROVISIONALLY_AVAILABLE = 0x15E7FC05,
     MTRClusterIDTypePhotonTimeID MTR_PROVISIONALLY_AVAILABLE = 0x15E7FC06,
+    MTRClusterIDTypeFreshWaterHeaterErrorsAlarmID MTR_PROVISIONALLY_AVAILABLE = 0x15E7FC09,
     MTRClusterIDTypeUnitTestingID MTR_AVAILABLE(ios(16.4), macos(13.3), watchos(9.4), tvos(16.4)) = 0xFFF1FC05,
     MTRClusterIDTypeSampleMEIID MTR_PROVISIONALLY_AVAILABLE = 0xFFF1FC20,
 
@@ -5025,9 +5026,10 @@ typedef NS_ENUM(uint32_t, MTRAttributeIDType) {
     MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeRequiresAnodeChangeID MTR_PROVISIONALLY_AVAILABLE = 0x00000018,
     MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeMaximumBoostTimeID MTR_PROVISIONALLY_AVAILABLE = 0x00000019,
     MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeCurrentBoostModeSetpointID MTR_PROVISIONALLY_AVAILABLE = 0x0000001A,
-    MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeErrorCodeID MTR_PROVISIONALLY_AVAILABLE = 0x0000001B,
     MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeAntiLegionellaStateID MTR_PROVISIONALLY_AVAILABLE = 0x0000001C,
     MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeEnergyReportIntervalID MTR_PROVISIONALLY_AVAILABLE = 0x0000001D,
+    MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeVoltageMinValidID MTR_PROVISIONALLY_AVAILABLE = 0x0000001E,
+    MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeVoltageMaxValidID MTR_PROVISIONALLY_AVAILABLE = 0x0000001F,
     MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeGeneratedCommandListID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeGeneratedCommandListID,
     MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeAcceptedCommandListID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeAcceptedCommandListID,
     MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeAttributeListID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeAttributeListID,
@@ -5045,6 +5047,16 @@ typedef NS_ENUM(uint32_t, MTRAttributeIDType) {
     MTRAttributeIDTypeClusterPhotonTimeAttributeAttributeListID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeAttributeListID,
     MTRAttributeIDTypeClusterPhotonTimeAttributeFeatureMapID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeFeatureMapID,
     MTRAttributeIDTypeClusterPhotonTimeAttributeClusterRevisionID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeClusterRevisionID,
+
+    // Cluster FreshWaterHeaterErrorsAlarm attributes
+    MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeMaskID MTR_PROVISIONALLY_AVAILABLE = 0x00000000,
+    MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeStateID MTR_PROVISIONALLY_AVAILABLE = 0x00000002,
+    MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeSupportedID MTR_PROVISIONALLY_AVAILABLE = 0x00000003,
+    MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeGeneratedCommandListID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeGeneratedCommandListID,
+    MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeAcceptedCommandListID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeAcceptedCommandListID,
+    MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeAttributeListID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeAttributeListID,
+    MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeFeatureMapID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeFeatureMapID,
+    MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeClusterRevisionID MTR_PROVISIONALLY_AVAILABLE = MTRAttributeIDTypeGlobalAttributeClusterRevisionID,
 
     // Cluster TestCluster deprecated attribute names
     MTRClusterTestClusterAttributeBooleanID
@@ -7364,6 +7376,8 @@ typedef NS_ENUM(uint32_t, MTRCommandIDType) {
     MTRCommandIDTypeClusterPhotonSmartCommandFactoryResetID MTR_PROVISIONALLY_AVAILABLE = 0x00000001,
     MTRCommandIDTypeClusterPhotonSmartCommandSetMqttConfigID MTR_PROVISIONALLY_AVAILABLE = 0x00000002,
     MTRCommandIDTypeClusterPhotonSmartCommandSetInsightsParamsID MTR_PROVISIONALLY_AVAILABLE = 0x00000003,
+    MTRCommandIDTypeClusterPhotonSmartCommandGetLinkProofID MTR_PROVISIONALLY_AVAILABLE = 0x00000004,
+    MTRCommandIDTypeClusterPhotonSmartCommandGetLinkProofResponseID MTR_PROVISIONALLY_AVAILABLE = 0x00000005,
 
     // Cluster FreshRefrigeratorErrorsAlarm commands
     MTRCommandIDTypeClusterFreshRefrigeratorErrorsAlarmCommandResetID MTR_PROVISIONALLY_AVAILABLE = 0x00000000,
@@ -7377,6 +7391,7 @@ typedef NS_ENUM(uint32_t, MTRCommandIDType) {
     // Cluster FreshWaterHeaterController commands
     MTRCommandIDTypeClusterFreshWaterHeaterControllerCommandAnodeChangeRequestID MTR_PROVISIONALLY_AVAILABLE = 0x00000000,
     MTRCommandIDTypeClusterFreshWaterHeaterControllerCommandAnodeChangeConfirmedID MTR_PROVISIONALLY_AVAILABLE = 0x00000001,
+    MTRCommandIDTypeClusterFreshWaterHeaterControllerCommandSetVoltageLimitsID MTR_PROVISIONALLY_AVAILABLE = 0x00000002,
 
     // Cluster PhotonTime commands
     MTRCommandIDTypeClusterPhotonTimeCommandSetTimeZoneID MTR_PROVISIONALLY_AVAILABLE = 0x00000000,
@@ -7992,7 +8007,9 @@ typedef NS_ENUM(uint32_t, MTREventIDType) {
     // Cluster FreshWaterHeaterController events
     MTREventIDTypeClusterFreshWaterHeaterControllerEventAntiLegionellaCycleStartedID MTR_PROVISIONALLY_AVAILABLE = 0x00000000,
     MTREventIDTypeClusterFreshWaterHeaterControllerEventAntiLegionellaCycleCompletedID MTR_PROVISIONALLY_AVAILABLE = 0x00000001,
-    MTREventIDTypeClusterFreshWaterHeaterControllerEventNotifyErrorID MTR_PROVISIONALLY_AVAILABLE = 0x00000002,
+
+    // Cluster FreshWaterHeaterErrorsAlarm events
+    MTREventIDTypeClusterFreshWaterHeaterErrorsAlarmEventNotifyID MTR_PROVISIONALLY_AVAILABLE = 0x00000000,
 
     // Cluster TestCluster deprecated event names
     MTRClusterTestClusterEventTestEventID

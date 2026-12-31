@@ -447,6 +447,9 @@ NSString * MTRClusterNameForID(MTRClusterIDType clusterID)
     case MTRClusterIDTypePhotonTimeID:
         result = @"PhotonTime";
         break;
+    case MTRClusterIDTypeFreshWaterHeaterErrorsAlarmID:
+        result = @"FreshWaterHeaterErrorsAlarm";
+        break;
     case MTRClusterIDTypeUnitTestingID:
         result = @"UnitTesting";
         break;
@@ -9475,16 +9478,20 @@ NSString * MTRAttributeNameForID(MTRClusterIDType clusterID, MTRAttributeIDType 
             result = @"CurrentBoostModeSetpoint";
             break;
 
-        case MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeErrorCodeID:
-            result = @"ErrorCode";
-            break;
-
         case MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeAntiLegionellaStateID:
             result = @"AntiLegionellaState";
             break;
 
         case MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeEnergyReportIntervalID:
             result = @"EnergyReportInterval";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeVoltageMinValidID:
+            result = @"VoltageMinValid";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeVoltageMaxValidID:
+            result = @"VoltageMaxValid";
             break;
 
         case MTRAttributeIDTypeClusterFreshWaterHeaterControllerAttributeGeneratedCommandListID:
@@ -9561,6 +9568,50 @@ NSString * MTRAttributeNameForID(MTRClusterIDType clusterID, MTRAttributeIDType 
 
         default:
             // Not a known PhotonTime attribute.
+            result = [NSString stringWithFormat:@"<Unknown attributeID %u>", attributeID];
+            break;
+        }
+        break;
+
+    case MTRClusterIDTypeFreshWaterHeaterErrorsAlarmID:
+
+        switch (attributeID) {
+
+            // Cluster FreshWaterHeaterErrorsAlarm attributes
+        case MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeMaskID:
+            result = @"Mask";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeStateID:
+            result = @"State";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeSupportedID:
+            result = @"Supported";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeGeneratedCommandListID:
+            result = @"GeneratedCommandList";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeAcceptedCommandListID:
+            result = @"AcceptedCommandList";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeAttributeListID:
+            result = @"AttributeList";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeFeatureMapID:
+            result = @"FeatureMap";
+            break;
+
+        case MTRAttributeIDTypeClusterFreshWaterHeaterErrorsAlarmAttributeClusterRevisionID:
+            result = @"ClusterRevision";
+            break;
+
+        default:
+            // Not a known FreshWaterHeaterErrorsAlarm attribute.
             result = [NSString stringWithFormat:@"<Unknown attributeID %u>", attributeID];
             break;
         }
@@ -12762,6 +12813,10 @@ NSString * MTRRequestCommandNameForID(MTRClusterIDType clusterID, MTRCommandIDTy
             result = @"SetInsightsParams";
             break;
 
+        case MTRCommandIDTypeClusterPhotonSmartCommandGetLinkProofID:
+            result = @"GetLinkProof";
+            break;
+
         default:
             result = [NSString stringWithFormat:@"<Unknown commandID %u>", commandID];
             break;
@@ -12830,6 +12885,10 @@ NSString * MTRRequestCommandNameForID(MTRClusterIDType clusterID, MTRCommandIDTy
             result = @"AnodeChangeConfirmed";
             break;
 
+        case MTRCommandIDTypeClusterFreshWaterHeaterControllerCommandSetVoltageLimitsID:
+            result = @"SetVoltageLimits";
+            break;
+
         default:
             result = [NSString stringWithFormat:@"<Unknown commandID %u>", commandID];
             break;
@@ -12843,6 +12902,16 @@ NSString * MTRRequestCommandNameForID(MTRClusterIDType clusterID, MTRCommandIDTy
         case MTRCommandIDTypeClusterPhotonTimeCommandSetTimeZoneID:
             result = @"SetTimeZone";
             break;
+
+        default:
+            result = [NSString stringWithFormat:@"<Unknown commandID %u>", commandID];
+            break;
+        }
+        break;
+
+    case MTRClusterIDTypeFreshWaterHeaterErrorsAlarmID:
+
+        switch (commandID) {
 
         default:
             result = [NSString stringWithFormat:@"<Unknown commandID %u>", commandID];
@@ -14736,6 +14805,10 @@ NSString * MTRResponseCommandNameForID(MTRClusterIDType clusterID, MTRCommandIDT
 
         switch (commandID) {
 
+        case MTRCommandIDTypeClusterPhotonSmartCommandGetLinkProofResponseID:
+            result = @"GetLinkProofResponse";
+            break;
+
         default:
             result = [NSString stringWithFormat:@"<Unknown commandID %u>", commandID];
             break;
@@ -14783,6 +14856,16 @@ NSString * MTRResponseCommandNameForID(MTRClusterIDType clusterID, MTRCommandIDT
         break;
 
     case MTRClusterIDTypePhotonTimeID:
+
+        switch (commandID) {
+
+        default:
+            result = [NSString stringWithFormat:@"<Unknown commandID %u>", commandID];
+            break;
+        }
+        break;
+
+    case MTRClusterIDTypeFreshWaterHeaterErrorsAlarmID:
 
         switch (commandID) {
 
@@ -16840,10 +16923,6 @@ NSString * MTREventNameForID(MTRClusterIDType clusterID, MTREventIDType eventID)
             result = @"AntiLegionellaCycleCompleted";
             break;
 
-        case MTREventIDTypeClusterFreshWaterHeaterControllerEventNotifyErrorID:
-            result = @"NotifyError";
-            break;
-
         default:
             result = [NSString stringWithFormat:@"<Unknown eventID %u>", eventID];
             break;
@@ -16853,6 +16932,21 @@ NSString * MTREventNameForID(MTRClusterIDType clusterID, MTREventIDType eventID)
     case MTRClusterIDTypePhotonTimeID:
 
         switch (eventID) {
+
+        default:
+            result = [NSString stringWithFormat:@"<Unknown eventID %u>", eventID];
+            break;
+        }
+        break;
+
+    case MTRClusterIDTypeFreshWaterHeaterErrorsAlarmID:
+
+        switch (eventID) {
+
+            // Cluster FreshWaterHeaterErrorsAlarm events
+        case MTREventIDTypeClusterFreshWaterHeaterErrorsAlarmEventNotifyID:
+            result = @"Notify";
+            break;
 
         default:
             result = [NSString stringWithFormat:@"<Unknown eventID %u>", eventID];

@@ -14619,6 +14619,13 @@ class ChipClusters:
                     "params": "PhotonInsightsParamsStruct",
                 },
             },
+            0x00000004: {
+                "commandId": 0x00000004,
+                "commandName": "GetLinkProof",
+                "args": {
+                    "nonce": "bytes",
+                },
+            },
         },
         "attributes": {
             0x00000000: {
@@ -15142,6 +15149,14 @@ class ChipClusters:
                 "args": {
                 },
             },
+            0x00000002: {
+                "commandId": 0x00000002,
+                "commandName": "SetVoltageLimits",
+                "args": {
+                    "voltageMinValid": "int",
+                    "voltageMaxValid": "int",
+                },
+            },
         },
         "attributes": {
             0x00000000: {
@@ -15328,12 +15343,6 @@ class ChipClusters:
                 "type": "",
                 "reportable": True,
             },
-            0x0000001B: {
-                "attributeName": "ErrorCode",
-                "attributeId": 0x0000001B,
-                "type": "int",
-                "reportable": True,
-            },
             0x0000001C: {
                 "attributeName": "AntiLegionellaState",
                 "attributeId": 0x0000001C,
@@ -15346,6 +15355,18 @@ class ChipClusters:
                 "type": "int",
                 "reportable": True,
                 "writable": True,
+            },
+            0x0000001E: {
+                "attributeName": "VoltageMinValid",
+                "attributeId": 0x0000001E,
+                "type": "int",
+                "reportable": True,
+            },
+            0x0000001F: {
+                "attributeName": "VoltageMaxValid",
+                "attributeId": 0x0000001F,
+                "type": "int",
+                "reportable": True,
             },
             0x0000FFF8: {
                 "attributeName": "GeneratedCommandList",
@@ -15421,6 +15442,62 @@ class ChipClusters:
                 "attributeName": "ZoneName",
                 "attributeId": 0x00000005,
                 "type": "str",
+                "reportable": True,
+            },
+            0x0000FFF8: {
+                "attributeName": "GeneratedCommandList",
+                "attributeId": 0x0000FFF8,
+                "type": "int",
+                "reportable": True,
+            },
+            0x0000FFF9: {
+                "attributeName": "AcceptedCommandList",
+                "attributeId": 0x0000FFF9,
+                "type": "int",
+                "reportable": True,
+            },
+            0x0000FFFB: {
+                "attributeName": "AttributeList",
+                "attributeId": 0x0000FFFB,
+                "type": "int",
+                "reportable": True,
+            },
+            0x0000FFFC: {
+                "attributeName": "FeatureMap",
+                "attributeId": 0x0000FFFC,
+                "type": "int",
+                "reportable": True,
+            },
+            0x0000FFFD: {
+                "attributeName": "ClusterRevision",
+                "attributeId": 0x0000FFFD,
+                "type": "int",
+                "reportable": True,
+            },
+        },
+    }
+    _FRESH_WATER_HEATER_ERRORS_ALARM_CLUSTER_INFO = {
+        "clusterName": "FreshWaterHeaterErrorsAlarm",
+        "clusterId": 0x15E7FC09,
+        "commands": {
+        },
+        "attributes": {
+            0x00000000: {
+                "attributeName": "Mask",
+                "attributeId": 0x00000000,
+                "type": "int",
+                "reportable": True,
+            },
+            0x00000002: {
+                "attributeName": "State",
+                "attributeId": 0x00000002,
+                "type": "int",
+                "reportable": True,
+            },
+            0x00000003: {
+                "attributeName": "Supported",
+                "attributeId": 0x00000003,
+                "type": "int",
                 "reportable": True,
             },
             0x0000FFF8: {
@@ -16593,6 +16670,7 @@ class ChipClusters:
         0x15E7FC04: _FRESH_MIDEA_CONTROLLER_CLUSTER_INFO,
         0x15E7FC05: _FRESH_WATER_HEATER_CONTROLLER_CLUSTER_INFO,
         0x15E7FC06: _PHOTON_TIME_CLUSTER_INFO,
+        0x15E7FC09: _FRESH_WATER_HEATER_ERRORS_ALARM_CLUSTER_INFO,
         0xFFF1FC05: _UNIT_TESTING_CLUSTER_INFO,
         0xFFF1FC06: _FAULT_INJECTION_CLUSTER_INFO,
         0xFFF1FC20: _SAMPLE_MEI_CLUSTER_INFO,
@@ -16742,6 +16820,7 @@ class ChipClusters:
         "FreshMideaController": _FRESH_MIDEA_CONTROLLER_CLUSTER_INFO,
         "FreshWaterHeaterController": _FRESH_WATER_HEATER_CONTROLLER_CLUSTER_INFO,
         "PhotonTime": _PHOTON_TIME_CLUSTER_INFO,
+        "FreshWaterHeaterErrorsAlarm": _FRESH_WATER_HEATER_ERRORS_ALARM_CLUSTER_INFO,
         "UnitTesting": _UNIT_TESTING_CLUSTER_INFO,
         "FaultInjection": _FAULT_INJECTION_CLUSTER_INFO,
         "SampleMei": _SAMPLE_MEI_CLUSTER_INFO,

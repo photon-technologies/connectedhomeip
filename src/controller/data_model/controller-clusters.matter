@@ -11421,6 +11421,15 @@ cluster PhotonSmart = 367524864 {
     PhotonInsightsParamsStruct params = 0;
   }
 
+  request struct GetLinkProofRequest {
+    octet_string<32> nonce = 0;
+  }
+
+  response struct GetLinkProofResponse = 5 {
+    octet_string<104> signature = 0;
+    octet_string<32> tag = 1;
+  }
+
   /** This command is used to reboot the device. */
   command access(invoke: administer) Reboot(RebootRequest): DefaultSuccess = 0;
   /** This command is used to initiate factory reset the device. */
@@ -11429,6 +11438,8 @@ cluster PhotonSmart = 367524864 {
   command access(invoke: administer) SetMqttConfig(SetMqttConfigRequest): DefaultSuccess = 2;
   /** Sets the whole InsightsParams. Answered with a status only. */
   command access(invoke: administer) SetInsightsParams(SetInsightsParamsRequest): DefaultSuccess = 3;
+  /** Asks the device to prove its identity on the accessing fabric. CASE sessions only; the device needs its birth identity. */
+  command access(invoke: administer) GetLinkProof(GetLinkProofRequest): GetLinkProofResponse = 4;
 }
 
 /** Attributes and commands for configuring the Fresh Refrigerator Errors alarm. */
@@ -11594,7 +11605,7 @@ cluster FreshMideaController = 367524868 {
 
 /** Attributes for configuring the Fresh Water Heater Controller. */
 cluster FreshWaterHeaterController = 367524869 {
-  revision 1;
+  revision 2;
 
   enum AntiLegionellaStateEnum : enum8 {
     kInactive = 0;
@@ -11620,10 +11631,6 @@ cluster FreshWaterHeaterController = 367524869 {
 
   info event AntiLegionellaCycleCompleted = 1 {
     boolean status = 0;
-  }
-
-  critical event NotifyError = 2 {
-    int8u code = 0;
   }
 
   attribute temperature coldWaterTemperature = 0;
@@ -11653,19 +11660,27 @@ cluster FreshWaterHeaterController = 367524869 {
   readonly attribute boolean requiresAnodeChange = 24;
   attribute int32u maximumBoostTime = 25;
   readonly attribute nullable WaterHeaterBoostInfoStruct currentBoostModeSetpoint = 26;
-  readonly attribute int8u errorCode = 27;
   readonly attribute AntiLegionellaStateEnum antiLegionellaState = 28;
   attribute elapsed_s energyReportInterval = 29;
+  readonly attribute nullable int16u voltageMinValid = 30;
+  readonly attribute nullable int16u voltageMaxValid = 31;
   readonly attribute command_id generatedCommandList[] = 65528;
   readonly attribute command_id acceptedCommandList[] = 65529;
   readonly attribute attrib_id attributeList[] = 65531;
   readonly attribute bitmap32 featureMap = 65532;
   readonly attribute int16u clusterRevision = 65533;
 
+  request struct SetVoltageLimitsRequest {
+    nullable int16u voltageMinValid = 0;
+    nullable int16u voltageMaxValid = 1;
+  }
+
   /** Allows a client to request that the water heater is put into an Anode Change Mode. */
   command access(invoke: administer) AnodeChangeRequest(): DefaultSuccess = 0;
   /** Allows a Admin to respond to an Anode Change Request. */
   command access(invoke: administer) AnodeChangeConfirmed(): DefaultSuccess = 1;
+  /** Sets VoltageMinValid and VoltageMaxValid together. When both are set, the minimum is below the maximum. Both null turns the mains voltage check off. */
+  command access(invoke: administer) SetVoltageLimits(SetVoltageLimitsRequest): DefaultSuccess = 2;
 }
 
 /** The time zone in effect on the device, and the command that sets it. */
@@ -11697,6 +11712,37 @@ cluster PhotonTime = 367524870 {
 
   /** Sets the rule and its zone name together, or neither. A rule without a name, or with a null name, clears the stored name. Answered with a status only. */
   command access(invoke: manage) SetTimeZone(SetTimeZoneRequest): DefaultSuccess = 0;
+}
+
+/** The errors of the Fresh Water Heater. Follows the Alarm Base cluster without its Reset feature. */
+cluster FreshWaterHeaterErrorsAlarm = 367524873 {
+  revision 1;
+
+  bitmap AlarmBitmap : bitmap32 {
+    kTemperatureSensorFailure = 0x1;
+    kOverheat = 0x2;
+    kRapidTemperatureRise = 0x4;
+    kNoHeatingElement = 0x8;
+    kHeatingLatchedOn = 0x10;
+    kVoltageOutOfRange = 0x20;
+    kAnodeChangeRequired = 0x40;
+  }
+
+  critical event Notify = 0 {
+    AlarmBitmap active = 0;
+    AlarmBitmap inactive = 1;
+    AlarmBitmap state = 2;
+    AlarmBitmap mask = 3;
+  }
+
+  readonly attribute AlarmBitmap mask = 0;
+  readonly attribute AlarmBitmap state = 2;
+  readonly attribute AlarmBitmap supported = 3;
+  readonly attribute command_id generatedCommandList[] = 65528;
+  readonly attribute command_id acceptedCommandList[] = 65529;
+  readonly attribute attrib_id attributeList[] = 65531;
+  readonly attribute bitmap32 featureMap = 65532;
+  readonly attribute int16u clusterRevision = 65533;
 }
 
 /** The Test Cluster is meant to validate the generated code */

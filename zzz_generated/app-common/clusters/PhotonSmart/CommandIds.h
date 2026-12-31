@@ -27,6 +27,14 @@ namespace SetInsightsParams {
 inline constexpr CommandId Id = 0x00000003;
 } // namespace SetInsightsParams
 
+namespace GetLinkProof {
+inline constexpr CommandId Id = 0x00000004;
+} // namespace GetLinkProof
+
+namespace GetLinkProofResponse {
+inline constexpr CommandId Id = 0x00000005;
+} // namespace GetLinkProofResponse
+
 } // namespace Commands
 } // namespace PhotonSmart
 } // namespace Clusters

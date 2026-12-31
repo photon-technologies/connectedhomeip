@@ -97,6 +97,7 @@ CHIP_ERROR DefaultSessionResumptionStorage::Save(const ScopedNodeId & node, Cons
         ReturnErrorOnFailure(LoadIndex(index));
     }
 
+    VerifyOrReturnError(index.mSize < CHIP_CONFIG_CASE_SESSION_RESUME_CACHE_SIZE, CHIP_ERROR_INTERNAL);
     ReturnErrorOnFailure(SaveState(node, resumptionId, sharedSecret, peerCATs));
     ReturnErrorOnFailure(SaveLink(resumptionId, node));
 

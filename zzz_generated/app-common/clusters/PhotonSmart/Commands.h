@@ -67,6 +67,16 @@ struct Type;
 struct DecodableType;
 } // namespace SetInsightsParams
 
+namespace GetLinkProof {
+struct Type;
+struct DecodableType;
+} // namespace GetLinkProof
+
+namespace GetLinkProofResponse {
+struct Type;
+struct DecodableType;
+} // namespace GetLinkProofResponse
+
 } // namespace Commands
 
 namespace Commands {
@@ -206,6 +216,76 @@ public:
     CHIP_ERROR Decode(TLV::TLVReader & reader);
 };
 }; // namespace SetInsightsParams
+namespace GetLinkProof {
+enum class Fields : uint8_t
+{
+    kNonce = 0,
+};
+
+struct Type
+{
+public:
+    // Use GetCommandId instead of commandId directly to avoid naming conflict with CommandIdentification in ExecutionOfACommand
+    static constexpr CommandId GetCommandId() { return Commands::GetLinkProof::Id; }
+    static constexpr ClusterId GetClusterId() { return Clusters::PhotonSmart::Id; }
+
+    chip::ByteSpan nonce;
+
+    CHIP_ERROR Encode(TLV::TLVWriter & aWriter, TLV::Tag aTag) const;
+
+    using ResponseType = Clusters::PhotonSmart::Commands::GetLinkProofResponse::DecodableType;
+
+    static constexpr bool MustUseTimedInvoke() { return false; }
+};
+
+struct DecodableType
+{
+public:
+    static constexpr CommandId GetCommandId() { return Commands::GetLinkProof::Id; }
+    static constexpr ClusterId GetClusterId() { return Clusters::PhotonSmart::Id; }
+    static constexpr bool kIsFabricScoped = false;
+
+    chip::ByteSpan nonce;
+
+    CHIP_ERROR Decode(TLV::TLVReader & reader);
+};
+}; // namespace GetLinkProof
+namespace GetLinkProofResponse {
+enum class Fields : uint8_t
+{
+    kSignature = 0,
+    kTag       = 1,
+};
+
+struct Type
+{
+public:
+    // Use GetCommandId instead of commandId directly to avoid naming conflict with CommandIdentification in ExecutionOfACommand
+    static constexpr CommandId GetCommandId() { return Commands::GetLinkProofResponse::Id; }
+    static constexpr ClusterId GetClusterId() { return Clusters::PhotonSmart::Id; }
+
+    chip::ByteSpan signature;
+    chip::ByteSpan tag;
+
+    CHIP_ERROR Encode(DataModel::FabricAwareTLVWriter & aWriter, TLV::Tag aTag) const;
+
+    using ResponseType = DataModel::NullObjectType;
+
+    static constexpr bool MustUseTimedInvoke() { return false; }
+};
+
+struct DecodableType
+{
+public:
+    static constexpr CommandId GetCommandId() { return Commands::GetLinkProofResponse::Id; }
+    static constexpr ClusterId GetClusterId() { return Clusters::PhotonSmart::Id; }
+
+    chip::ByteSpan signature;
+    chip::ByteSpan tag;
+
+    CHIP_ERROR Decode(TLV::TLVReader & reader);
+};
+}; // namespace GetLinkProofResponse
 } // namespace Commands
 } // namespace PhotonSmart
 } // namespace Clusters

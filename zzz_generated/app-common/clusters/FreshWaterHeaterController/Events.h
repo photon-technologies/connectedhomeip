@@ -104,39 +104,6 @@ public:
     CHIP_ERROR Decode(TLV::TLVReader & reader);
 };
 } // namespace AntiLegionellaCycleCompleted
-namespace NotifyError {
-static constexpr PriorityLevel kPriorityLevel = PriorityLevel::Critical;
-
-enum class Fields : uint8_t
-{
-    kCode = 0,
-};
-
-struct Type
-{
-public:
-    static constexpr PriorityLevel GetPriorityLevel() { return kPriorityLevel; }
-    static constexpr EventId GetEventId() { return Events::NotifyError::Id; }
-    static constexpr ClusterId GetClusterId() { return Clusters::FreshWaterHeaterController::Id; }
-    static constexpr bool kIsFabricScoped = false;
-
-    uint8_t code = static_cast<uint8_t>(0);
-
-    CHIP_ERROR Encode(TLV::TLVWriter & aWriter, TLV::Tag aTag) const;
-};
-
-struct DecodableType
-{
-public:
-    static constexpr PriorityLevel GetPriorityLevel() { return kPriorityLevel; }
-    static constexpr EventId GetEventId() { return Events::NotifyError::Id; }
-    static constexpr ClusterId GetClusterId() { return Clusters::FreshWaterHeaterController::Id; }
-
-    uint8_t code = static_cast<uint8_t>(0);
-
-    CHIP_ERROR Decode(TLV::TLVReader & reader);
-};
-} // namespace NotifyError
 } // namespace Events
 } // namespace FreshWaterHeaterController
 } // namespace Clusters

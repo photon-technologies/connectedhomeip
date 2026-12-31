@@ -86,12 +86,14 @@ CHIP_ERROR TypeInfo::DecodableType::Decode(TLV::TLVReader & reader, const Concre
         return DataModel::Decode(reader, maximumBoostTime);
     case Attributes::CurrentBoostModeSetpoint::TypeInfo::GetAttributeId():
         return DataModel::Decode(reader, currentBoostModeSetpoint);
-    case Attributes::ErrorCode::TypeInfo::GetAttributeId():
-        return DataModel::Decode(reader, errorCode);
     case Attributes::AntiLegionellaState::TypeInfo::GetAttributeId():
         return DataModel::Decode(reader, antiLegionellaState);
     case Attributes::EnergyReportInterval::TypeInfo::GetAttributeId():
         return DataModel::Decode(reader, energyReportInterval);
+    case Attributes::VoltageMinValid::TypeInfo::GetAttributeId():
+        return DataModel::Decode(reader, voltageMinValid);
+    case Attributes::VoltageMaxValid::TypeInfo::GetAttributeId():
+        return DataModel::Decode(reader, voltageMaxValid);
     case Attributes::GeneratedCommandList::TypeInfo::GetAttributeId():
         return DataModel::Decode(reader, generatedCommandList);
     case Attributes::AcceptedCommandList::TypeInfo::GetAttributeId():
